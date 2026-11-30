@@ -84,7 +84,8 @@ constexpr PuntoFranja CAJA_ARRIBA[] = {
 constexpr float SOLTAR_Q2_MIN = 42.0f, SOLTAR_Q2_MAX = 51.0f;  // 51: (50,2; 85,3) también llega bien (18/11)
 constexpr float SOLTAR_Q3_MIN = 78.0f;   // desde acá el brazo cuenta como plegado (para J1 > J1_MAX_NORMAL)
 constexpr float SOLTAR_Q3_MAX = 85.0f;   // borde de arriba de la franja en la zona (82,3 alcanzado + ~3)
-constexpr float J1_MAX_NORMAL = 118.0f;  // tope de J1 fuera de la pose plegada (el de antes)
+constexpr float J1_MAX_NORMAL = 111.0f;  // tope de J1 fuera de la pose plegada; 30/11: 118 -> 111 (brazo reimpreso: abierto
+                                         // toca el mástil más allá de ~111°; con MARGEN_LIMITE, mv y joystick hasta 108°)
 
 constexpr float FRANJA_HOLGURA = 0.5f;  // el control frena todo si la medición sale de la franja más que esto
 // Margen a la franja para los destinos de "j", "mv" y el joystick (el de los límites propios es MARGEN_LIMITE). Con
