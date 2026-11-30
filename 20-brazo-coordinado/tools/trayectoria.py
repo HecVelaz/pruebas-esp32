@@ -40,10 +40,10 @@ PUERTO = "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0"
 #   q2 - Q2_MENOS_Q3_MAX <= q3 <= borde de arriba (tabla FRANJA_ARRIBA (q2, q3 máx), interpolada)
 Q2_MENOS_Q3_MAX = 49.0
 # 2026-11-10 (doble helicoidales): medida de nuevo, resultados/limites_20261110_145545.csv
-FRANJA_ARRIBA = [(0.0, 0.5), (3.4, 1.05), (5.8, 8.1), (10.6, 10.3), (15.1, 15.4), (21.0, 20.3), (30.4, 32.4),
-                 (45.2, 51.9), (60.1, 70.8), (74.6, 83.3), (79.8, 88.1)]  # 2026-11-10 noche, como config.h
+FRANJA_ARRIBA = [(0, 0.5), (3.4, 1.05), (5.8, 8.1), (10.6, 10.3), (15.1, 15.4), (21.0, 20.3), (30.4, 32.4), (45.2, 51.9),
+                 (55.0, 71.7), (62.0, 79.4), (70.3, 89.5), (79.6, 88.4)]  # 30/11 pieza nueva (limites_20261130_183011), como config.h
 # 2026-11-10 noche: borde de abajo medido, además de la recta (limites_20261110_214813.csv; FRANJA_ABAJO del firmware)
-FRANJA_ABAJO = [(50.0, 1.0), (55.1, 22.5), (60.9, 40.3), (65.2, 44.2), (70.0, 45.2), (74.7, 47.8), (80.0, 57.5)]
+FRANJA_ABAJO = [(50.0, 1.0), (56.1, 18.0), (61.5, 21.1), (70.5, 28.35), (75.6, 34.5), (80.0, 57.5)]  # 30/11 pieza nueva; 80 el viejo (sin medir)
 NOMBRES = ("J1", "J2", "J3")
 # Al final de cada serie (salvo --sin-volver): cerca del cero, listo para el próximo homing. 2026-11-04: 3 3 3 -> 3 10 5
 # (el punto intermedio de las salidas): en (3, 3) J2/J3 llegaban sin la aproximación desde abajo (el punto previo

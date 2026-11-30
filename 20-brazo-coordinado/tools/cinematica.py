@@ -29,12 +29,14 @@ Uso:
     python3 tools/cinematica.py prueba                     # validación: dejando cada pose afuera, ida y vuelta
 """
 import argparse
+import json
 import math
 from pathlib import Path
 
 import numpy as np
 
 CSV = Path(__file__).absolute().parent.parent / "resultados" / "calibracion_punta_20261111_115727.csv"
+BIELA_JSON = CSV.parent / "modelo_biela.json"   # ángulo del antebrazo con la biela nueva (calibrar_biela.py)
 
 
 def leer_csv(ruta=CSV):
@@ -66,10 +68,10 @@ MARGEN = 30.0          # mm de aire a la caja, al mástil y al piso
 Q1_LIM = (3.0, 108.0)   # 30/11: brazo reimpreso, J1_MAX_NORMAL 111 en config.h (abierto toca el mástil); antes 115
 Q2_LIM = (3.0, 80.0)
 Q3_LIM = (3.0, 98.5)
-Q3_MENOS_Q2_MIN = -25.0     # más abajo J3 no queda firme (punto muerto del cuatro barras, 05/11)
+Q3_MENOS_Q2_MIN = -34.0     # J3 firme hasta acá (30/11 pieza nueva: firme a -34,9 y -34,2; antes -25), como config.h
 # 2026-11-10 (doble helicoidales): medida de nuevo, resultados/limites_20261110_145545.csv
 FRANJA_ARRIBA = [(0, 0.5), (3.4, 1.05), (5.8, 8.1), (10.6, 10.3), (15.1, 15.4), (21.0, 20.3), (30.4, 32.4), (45.2, 51.9),
-                 (60.1, 70.8), (74.6, 83.3), (79.8, 88.1)]  # 2026-11-10 noche, como config.h
+                 (55.0, 71.7), (62.0, 79.4), (70.3, 89.5), (79.6, 88.4)]  # 30/11 pieza nueva (limites_20261130_183011), como config.h
 MARGEN_FRANJA = 1.0
 ZONA_MEDIDA = ((9.0, 79.0), (4.0, 76.0))    # q2, q3 de las poses de calibración (11/11)
 
@@ -96,6 +98,11 @@ class Modelo:
         self.c3 = np.linalg.lstsq(_cols(q2, q3, 2), a3, rcond=None)[0]
         self.L3 = float(np.mean(np.hypot(*(muneca - codo).T)))
         self.pinza = (pinza - muneca).mean(0)
+        # 30/11: biela nueva (350 mm): el ángulo del antebrazo recalibrado con calibrar_biela.py, si está
+        if filas is None and BIELA_JSON.exists():
+            b = json.loads(BIELA_JSON.read_text())
+            self.c3 = np.array(b["c3"])
+            self.c2 = self.c2 + np.array([b.get("da2", 0.0), 0.0, 0.0])   # el brazo, girado da2° (constante)
 
     def plano(self, q2, q3):
         """(q2, q3) -> punta (r afuera, z arriba) en mm desde el eje del hombro, y los puntos del codo y la muñeca."""
@@ -145,7 +152,7 @@ def directa(q1, q2, q3):
 
 
 # 2026-11-10 noche: borde de abajo medido (J2 se corre sola), además de la recta; como FRANJA_ABAJO del firmware
-FRANJA_ABAJO = [(50.0, 1.0), (55.1, 22.5), (60.9, 40.3), (65.2, 44.2), (70.0, 45.2), (74.7, 47.8), (80.0, 57.5)]
+FRANJA_ABAJO = [(50.0, 1.0), (56.1, 18.0), (61.5, 21.1), (70.5, 28.35), (75.6, 34.5), (80.0, 57.5)]  # 30/11 pieza nueva; 80 el viejo (sin medir)
 
 
 def q3_min_tabla(q2):

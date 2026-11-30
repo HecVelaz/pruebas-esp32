@@ -943,13 +943,16 @@ def ajustar(placa, vision, tf, seg, timeout):
             continue
         if w[0] in ("ok", "cancelar"):
             break
+        if w[0] == "j":   # 30/11: volver adentro de la franja sin cancelar (p. ej. "j 3 42"); el objetivo no cambia
+            placa.mandar(" ".join(w))
+            continue
         try:
             eje, signo = w[0][0], {"+": 1.0, "-": -1.0}[w[0][1]]
             mm = float(w[1]) if len(w) > 1 else PASO_AJUSTE_MM
             if eje not in "ais" or not 0 < mm <= 30:
                 raise ValueError
         except (ValueError, KeyError, IndexError):
-            print("Uso: a+ / a- / i+ / i- / s+ / s- [mm]   |   ok   |   cancelar")
+            print("Uso: a+ / a- / i+ / i- / s+ / s- [mm]   |   j <art> <grados>   |   ok   |   cancelar")
             continue
         paso = {"a": u * mm, "i": izq * mm, "s": np.array([0.0, 0.0, mm / 1.43])}[eje] * signo
         q, mot = k.inversa(*(meta + paso))

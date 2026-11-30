@@ -18,7 +18,9 @@ constexpr float Q2_MENOS_Q3_MAX = 49.0f;
 // del punto muerto del cuatro barras J3 no queda firme (2026-11-05: q3 - q2 ~ -35 no queda; >= -30 tarda 10-16 s;
 // >= -25 firme en <= 1,1 s). El camino de un mv y el freno de seguridad siguen con Q2_MENOS_Q3_MAX (el límite
 // mecánico): pasar por ahí moviéndose no es problema y así no aparecen cortes nuevos a mitad de camino
-constexpr float Q2_MENOS_Q3_DESTINO = 25.0f;
+// 30/11 pieza nueva (limites_20261130_183011.csv, "firme"): J3 sostenida firme con q3 - q2 = -34,9 (66,5/31,7),
+// -34,2 (59,6/25,5) y -25,2 -> 25 a 34 (con MARGEN_FRANJA, destinos hasta -33)
+constexpr float Q2_MENOS_Q3_DESTINO = 34.0f;
 // 2026-11-10 noche (doble helicoidales): borde de abajo medido con el joystick y "fr 0" (resultados/
 // limites_20261110_214813.csv). Bajando J3 con J2 quieta, J2 se corre sola (A) mucho antes que q2 - 49: q2 - q3 de
 // 20 a 27° desde J2 = 60. Una tabla (q2, q3 mínimo), sin margen, que se suma a las rectas de arriba (manda la más
@@ -29,8 +31,9 @@ struct PuntoFranjaAbajo {
   float q2, q3Min;
 };
 constexpr PuntoFranjaAbajo FRANJA_ABAJO[] = {
-    {50.0f, 1.0f},  {55.1f, 22.5f}, {60.9f, 40.3f}, {65.2f, 44.2f},
-    {70.0f, 45.2f}, {74.7f, 47.8f}, {80.0f, 57.5f},
+    // 30/11 pieza nueva (resultados/limites_20261130_183011.csv): J3 baja ~17-20° más que antes. 56,1 -> 18,0 A ·
+    // 61,5 -> 21,1 L · 70,5 -> 28,35 A · 75,6 -> 34,5 A. En 80 no se midió (el usuario no quiso forzar): el valor viejo
+    {50.0f, 1.0f}, {56.1f, 18.0f}, {61.5f, 21.1f}, {70.5f, 28.35f}, {75.6f, 34.5f}, {80.0f, 57.5f},
 };
 // Borde de arriba (el codo estira): no es una recta, una tabla (q2, q3 máximo) interpolada; fuera de la tabla, el
 // valor del extremo. Con J2 en 0-30° J3 empezaba a ARRASTRAR a J2 (A: no es una traba, J2 se sostiene con su lazo):
@@ -54,7 +57,9 @@ struct PuntoFranja {
 // como antes. Los de la tarde (60,2 -> 52,0 · 74,6 -> 75,1 · 80,1 -> 83,4) quedan descartados
 constexpr PuntoFranja FRANJA_ARRIBA[] = {
     {0.0f, 0.5f},   {3.4f, 1.05f},  {5.8f, 8.1f},   {10.6f, 10.3f}, {15.1f, 15.4f}, {21.0f, 20.3f},
-    {30.4f, 32.4f}, {45.2f, 51.9f}, {60.1f, 70.8f}, {74.6f, 83.3f}, {79.8f, 88.1f},
+    // 30/11 pieza nueva (limites_20261130_183011.csv): se pliega 7-10° más. 55,0 -> 71,7 A · 62,0 -> 79,4 A ·
+    // 70,3 -> 89,5 A · 79,6 -> 88,4 L (sin margen, como los A de antes). Antes: 60,1 -> 70,8 · 74,6 -> 83,3 · 79,8 -> 88,1
+    {30.4f, 32.4f}, {45.2f, 51.9f}, {55.0f, 71.7f}, {62.0f, 79.4f}, {70.3f, 89.5f}, {79.6f, 88.4f},
 };
 // ---------- Caja (2026-11-10 noche): con J1 sobre la caja, J3 máximo según J2 para que la muñeca no baje a la tapa.
 // Calculado con tools/cinematica.py (modelo del 05/11, hombro a 165 mm, J1 real = (J1 - 2,8) * 90 / 83,3): la muñeca
@@ -87,7 +92,9 @@ constexpr float SOLTAR_Q3_MAX = 85.0f;   // borde de arriba de la franja en la z
 constexpr float J1_MAX_NORMAL = 111.0f;  // tope de J1 fuera de la pose plegada; 30/11: 118 -> 111 (brazo reimpreso: abierto
                                          // toca el mástil más allá de ~111°; con MARGEN_LIMITE, mv y joystick hasta 108°)
 
-constexpr float FRANJA_HOLGURA = 0.5f;  // el control frena todo si la medición sale de la franja más que esto
+// El control frena todo si la medición sale de la franja más que esto. 30/11: 0,5 -> 1,5° (pedido del usuario: en el
+// ajuste fino el brazo quedaba trabado por 0,5-0,6° afuera tras un mv al borde; los destinos siguen con MARGEN_FRANJA)
+constexpr float FRANJA_HOLGURA = 1.5f;
 // Margen a la franja para los destinos de "j", "mv" y el joystick (el de los límites propios es MARGEN_LIMITE). Con
 // 3° como los límites, "mv 3 3 3" y el reposo del homing quedaban afuera (en q2 = 3 el codo llega a 4,7°)
 constexpr float MARGEN_FRANJA = 1.0f;
@@ -192,7 +199,9 @@ constexpr ConfigArticulacion CFG_J1 = {
     2.0f, 30.0f, 60.0f, 3.0f, 0.3f, 0.6f, 200,
     3.0f, 8.0f, 0.0f, 0.2f,               // sostener (J1 se autobloquea por la correa: frena enseguida)
     1.5f, 2.0f, 2.0f, 50.0f, 130.0f, 1500, 3.0f, 1.5f,  // homing a 1,5 °/s (2026-11-03, antes 1; rápido a 3 °/s)
-    2.0f, 35.0f, 300, 25.0f, 150, 5.0f, 100, 30.0f,
+    // 30/11 (brazo reimpreso): pasos chicos de J1 hacia abajo se cortaban "sin cuentas" (no despegaba antes de 150 ms
+    // con 25 %). arranquePct 25 -> 45, sinCuentasMs 150 -> 300 y atascoDuty 35 -> 50 (como J2/J3 el 04/11)
+    2.0f, 50.0f, 300, 45.0f, 300, 5.0f, 100, 30.0f,
     true,   // se autobloquea: al llegar, freno (como 12; con el PI de posición iba y venía por el juego de la correa)
     // tolLlegada 0,15 (2026-11-05): con 0,3 bajando a 20° frenaba siempre en 20,30 (el primer instante dentro de 0,3°).
     // El 03/11 tolPos 0,15 hacía un ciclo límite en el homing; ahora "cruzó" también es llegar y frena ahí
