@@ -63,7 +63,7 @@ MASTIL = (300.0, 240.0, 25.0)    # x, y, radio (a la derecha; a ojo)
 MARGEN = 30.0          # mm de aire a la caja, al mástil y al piso
 
 # Límites (grados del encoder, como el firmware: include/config.h, con MARGEN_LIMITE 3° y MARGEN_FRANJA 1°)
-Q1_LIM = (3.0, 115.0)
+Q1_LIM = (3.0, 107.0)   # 30/11: brazo reimpreso, con el brazo abierto la pinza toca el mástil en J1 ~110° (antes 115)
 Q2_LIM = (3.0, 80.0)
 Q3_LIM = (3.0, 98.5)
 Q3_MENOS_Q2_MIN = -25.0     # más abajo J3 no queda firme (punto muerto del cuatro barras, 05/11)
