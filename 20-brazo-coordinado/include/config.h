@@ -87,8 +87,9 @@ constexpr PuntoFranja CAJA_ARRIBA[] = {
 // el soporte de la visión). Modelo (cinematica.py, extrapolado): J1 125 -> pinza a ~23 cm de J1, ~19 cm sobre la tapa,
 // ~16 cm del mástil
 constexpr float SOLTAR_Q2_MIN = 42.0f, SOLTAR_Q2_MAX = 51.0f;  // 51: (50,2; 85,3) también llega bien (18/11)
-constexpr float SOLTAR_Q3_MIN = 78.0f;   // desde acá el brazo cuenta como plegado (para J1 > J1_MAX_NORMAL)
-constexpr float SOLTAR_Q3_MAX = 85.0f;   // borde de arriba de la franja en la zona (82,3 alcanzado + ~3)
+// 30/11 pieza nueva: con J2 46,7 J3 llega a 66 y se traba yendo a 68 (66,2): plegado desde 62, tope 67 (antes 78 y 85)
+constexpr float SOLTAR_Q3_MIN = 62.0f;   // desde acá el brazo cuenta como plegado (para J1 > J1_MAX_NORMAL)
+constexpr float SOLTAR_Q3_MAX = 67.0f;   // borde de arriba de la franja en la zona (66,2 alcanzado + ~1; antes 85)
 constexpr float J1_MAX_NORMAL = 111.0f;  // tope de J1 fuera de la pose plegada; 30/11: 118 -> 111 (brazo reimpreso: abierto
                                          // toca el mástil más allá de ~111°; con MARGEN_LIMITE, mv y joystick hasta 108°)
 

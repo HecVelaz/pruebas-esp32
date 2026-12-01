@@ -441,11 +441,11 @@ REPOSO = (3.0, 17.0, 4.0)
 # la canasta; la vuelta, al revés. Modelo: sin choques; la pinza a ~14 cm del mástil con J1 en 130
 # J3 80 y no 81,7 (la del joystick): con "mv" J3 se cortó en 80,94 por "sin cuentas" (cerca del punto muerto del cuatro
 # barras está dura y la aproximación final va lenta); 80 sigue siendo "plegado" (>= 78)
-CANASTA = (130.0, 46.7, 80.0)
+CANASTA = (130.0, 46.7, 64.0)   # 30/11 pieza nueva: J3 80 -> 64 (se traba en 66,2)
 # 18/11: con 4 "mv" (esperando firmes en cada uno) soltar tardaba ~30 s y la vuelta otro tanto. Ahora J1 gira al frente
 # mientras suben J2/J3 (J1 100 < 115: no hace falta plegado) y los intermedios van "de paso" (mvp)
 # Segunda versión: J3 ya sube a 50 mientras gira J1 (sigue dentro de la franja) y la canasta también de paso
-CAMINO_CANASTA = [(100.0, 46.7, 50.0), (100.0, 46.7, 80.0), CANASTA]
+CAMINO_CANASTA = [(100.0, 46.7, 50.0), (100.0, 46.7, 64.0), CANASTA]
 
 
 def soltar(placa, timeout, volver=True):
@@ -524,7 +524,8 @@ DE_PASO = {"ir frente al limón": (True, False), "salir de frente": (True, True)
 
 # Con el limón recién arrancado (tirar, arrastrar, salir) los mv van a la mitad (18/11: a velocidad 1 la salida cortaba
 # por atraso); el resto a la velocidad de siempre (firmware: 1, aproximación 4 °/s, asentamiento 0,5 s)
-CON_CARGA = ("entrar de frente", "tirar", "arrastrar con J1", "salir de frente")   # entrar: más preciso (18/11)
+# 30/11 (usuario): "a la canasta" también a la mitad: con el brazo nuevo el pliegue iba muy rápido y fuerte
+CON_CARGA = ("entrar de frente", "tirar", "arrastrar con J1", "salir de frente", "a la canasta")   # entrar: más preciso (18/11)
 VEL_CARGA, VEL_NORMAL = "vel 0.5 4 0.5", "vel 1 4 0.5"
 
 
@@ -1114,10 +1115,11 @@ def recuperar_a_canasta(placa, timeout):
 # Cosechar varios (18/11): medir uno, agarrarlo y llevarlo a la canasta, y medir el siguiente desde ahí (en la canasta
 # el brazo está fuera de la vista de la cámara): el árbol se mueve al arrancar cada limón, así que se mide de nuevo.
 # Desde la canasta (J1 130, fuera del modelo) primero vuelve de paso a DESPLEGAR (J1 100, todavía plegado)
-DESPLEGAR = (100.0, 46.7, 80.0)
+DESPLEGAR = (100.0, 46.7, 64.0)   # 30/11: J3 80 -> 64, como CANASTA
 VERIFICAR_MM = 60.0   # si al medir de nuevo hay un limón a menos de esto del anterior, no se agarró
 MAX_INTENTOS = 2      # por limón
 SOLTAR_Q2_MIN_PY = 42.0
+SOLTAR_Q3_MIN_PY = 62.0   # 30/11: como SOLTAR_Q3_MIN de config.h (antes 78)
 
 
 def cosechar(placa, vision, tf, n, seg, timeout, confirmar=True):
@@ -1191,7 +1193,7 @@ def cosechar(placa, vision, tf, n, seg, timeout, confirmar=True):
             pendiente = limon   # se confirma al medir de nuevo (con el brazo en la canasta, fuera de la vista)
         print("== al reposo")
         s = placa.angulos()
-        camino = ([DESPLEGAR, (100.0, 46.7, 50.0)] if s and s[1] >= SOLTAR_Q2_MIN_PY and s[2] >= 78.0 else []) + [REPOSO]
+        camino = ([DESPLEGAR, (100.0, 46.7, 50.0)] if s and s[1] >= SOLTAR_Q2_MIN_PY and s[2] >= SOLTAR_Q3_MIN_PY else []) + [REPOSO]
         ejecutar(placa, camino, timeout, de_paso=True)
     except KeyboardInterrupt:
         placa.mandar("s")

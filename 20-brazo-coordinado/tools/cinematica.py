@@ -166,7 +166,7 @@ def q3_min_tabla(q2):
 # USAR_ZONA (caminos de la canasta) y con 2° de margen a sus bordes en J2: el 18/11 la salida del agarre la usó con J2 en
 # 50,08, J2 se pasó a 51,01 (afuera) con J3 en 74,7 y el firmware cortó por la franja
 SOLTAR_Q2 = (44.0, 49.0)
-SOLTAR_Q3_MAX = 85.0
+SOLTAR_Q3_MAX = 67.0   # 30/11 pieza nueva (antes 85), como config.h
 USAR_ZONA = False
 
 
