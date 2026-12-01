@@ -178,10 +178,11 @@ def planear_q(s, o, r_max=None):
 PASO_FRENTE = 100.0  # mm por mv en la entrada y la salida de frente (11/11: un solo mv, más parejo que de a 2 cm)
 
 
-def recta_j1_quieta(q, desde, hasta):
-    """mv de a PASO_FRENTE mm de desde a hasta (puntos x, y, z), cada uno directo y con J1 igual. (lista, motivos)."""
+def recta_j1_quieta(q, desde, hasta, paso=None):
+    """mv de a PASO_FRENTE mm (o `paso`) de desde a hasta (puntos x, y, z), cada uno directo y con J1 igual.
+    (lista, motivos)."""
     desde, hasta = np.asarray(desde, float), np.asarray(hasta, float)
-    n = max(1, int(math.ceil(np.linalg.norm(hasta - desde) / PASO_FRENTE - 1e-3)))
+    n = max(1, int(math.ceil(np.linalg.norm(hasta - desde) / (paso or PASO_FRENTE) - 1e-3)))
     plan = []
     for i in range(1, n + 1):
         pi = desde + (hasta - desde) * i / n
@@ -541,7 +542,8 @@ def servo(placa, cmd, timeout=8.0):
 # invertía con la carga). Entrar al limón sigue preciso (mv); el punto frente al limón también (de él sale la recta)
 DE_PASO = {"ir frente al limón": (True, False), "salir de frente": (True, True), "reposo": (True, False),
            "tirar": (True, True), "arrastrar con J1": (True, True), "a la canasta": (True, True),
-           "desplegar": (True, True), "plegar": (True, True)}
+           "desplegar": (True, True), "plegar": (True, False),   # 1/12: plegar termina con mv (J3 firme en 63:
+           "subir al limón": (True, False)}   # de paso llegaba a la canasta con 60,5 y el firmware lo frenaba)
 
 
 # Con el limón recién arrancado (tirar, arrastrar, salir) los mv van a la mitad (18/11: a velocidad 1 la salida cortaba
@@ -551,7 +553,7 @@ CON_CARGA = ("ir frente al limón", "entrar de frente", "tirar", "arrastrar con 
 VEL_CARGA, VEL_NORMAL = "vel 0.5 4 0.5", "vel 1 4 0.5"
 # 1/12, usuario: tramos con su propia velocidad (gana sobre CON_CARGA): plegar J3 a la mitad de la de carga, para que
 # empuje menos a J2 por el cuatro barras
-VEL_TRAMO = {"plegar": "vel 0.25 4 0.5"}
+VEL_TRAMO = {"plegar": "vel 0.25 4 0.5", "subir al limón": "vel 0.25 4 0.5"}   # subir: que no empuje el limón
 
 
 def correr_tarea(placa, pasos, timeout):
@@ -738,15 +740,53 @@ TIRON_MM = 50.0            # mm hacia el robot (antes 20)
 TIRON_ABAJO_MM = 50.0      # mm hacia abajo, antes de retroceder
 TIRON_MUNECA = "mn a"      # 90° horario
 TIRON_J1 = 5.0             # ° (a ~60 cm de J1: ~5 cm de costado)
+# 1/12, usuario: entrar DESDE ABAJO para que las ramas no traben los dedos: de frente hasta ENTRADA_ABAJO_MM (reales)
+# debajo del punto de agarre y después subir vertical con J1 quieta, en pasos de PASO_SUBIDA (del modelo, casi recta) y
+# despacio (VEL_TRAMO["subir al limón"]). Con mn 0 los dedos quedan a los costados del limón. 0 = de frente, como antes;
+# si desde abajo no hay plan (limón bajo: a 61 cm de J1 llega desde ~45 cm del piso), también de frente. En vivo:
+# "abajo <mm>". 1/12: probado con punta.py (3 de 3 al primer intento, videos VID_20261201_1433/1440) y pasado a la tarea
+ENTRADA_ABAJO_MM = 80.0
+PASO_SUBIDA = 30.0         # mm del modelo por mv al subir (~43 mm reales)
+# 1/12 (video VID_20261201_142423): desde abajo el limón quedaba apoyado sobre la muñeca, ~6-8 cm detrás de las
+# almohadillas: el ajuste fino (+8 cm adelante) se midió entrando de frente, cuando la pinza empuja el limón colgado.
+# Entrando desde abajo no lo empuja: el punto final se retrocede esto hacia J1 (horizontal). En vivo: "abajo <mm> <atrás>"
+ABAJO_ATRAS_MM = 60.0
 
 
 def planear_agarre(s, limon, a_canasta=False):
+    """_planear_agarre entrando desde ENTRADA_ABAJO_MM abajo (si el acercamiento desde abajo no entra, limón bajo, ya entra
+    de frente). 1/12, Recolector: con el limón a 51 cm de J1, desde abajo la pinza termina ABAJO_ATRAS_MM más cerca y la
+    salida "no puede retroceder ni 1 cm". Usuario: no probar de frente (ramas, ajuste fino corto a esa distancia): se
+    informa claro que no se puede agarrar."""
+    pasos, mot = _planear_agarre(s, limon, a_canasta, ENTRADA_ABAJO_MM)
+    if pasos is None and ENTRADA_ABAJO_MM > 0 and any(m.startswith(("salida", "tirar")) for m in mot):
+        r = math.hypot(limon[0], limon[1])
+        return None, [f"no se puede agarrar desde abajo: muy cerca de J1 ({r / 10:.0f} cm, desde ~55)"]
+    return pasos, mot
+
+
+def _planear_agarre(s, limon, a_canasta, abajo):
     """De los ángulos s: entrar de frente al limón, cerrar, tirar, girar la muñeca, arrastrar de costado con J1,
     salir lo más posible y al reposo. (pasos, motivos)."""
     # Entrada de frente desde 10 cm; si el punto previo no entra (limón bajo y cerca de J1, 18/11: a 33 cm del piso y
     # 53 cm de J1), desde 7 y 5 cm
     plegado = s[2] >= 78.0   # arranca plegado (DESPLEGAR, después de soltar): el desplegado pasa por la zona
-    for d in ENTRADA_MM:
+    pa, sube, m_abajo = None, [], []
+    if abajo > 0:   # 1/12: de frente hasta abajo del limón y subir vertical (ver abajo)
+        r = math.hypot(limon[0], limon[1])
+        meta = (limon[0] - ABAJO_ATRAS_MM * limon[0] / r, limon[1] - ABAJO_ATRAS_MM * limon[1] / r, limon[2])
+        bajo = (meta[0], meta[1], meta[2] - abajo / 1.43)
+        for d in ENTRADA_MM:
+            pb, m = (con_zona(planear_frente, s, *bajo, d=d) if plegado else planear_frente(s, *bajo, d=d))
+            if pb is None:
+                continue
+            sube, m = recta_j1_quieta(pb[-1], bajo, meta, PASO_SUBIDA)
+            if sube is not None:
+                pa = pb + sube
+                break
+        if pa is None:
+            sube, m_abajo = [], [f"desde {abajo / 10:.0f} cm abajo no llega ({'; '.join(m)}): de frente"]
+    for d in ENTRADA_MM if pa is None else ():
         pa, m = (con_zona(planear_frente, s, *limon, d=d) if plegado else planear_frente(s, *limon, d=d))
         if pa is not None:
             break
@@ -758,6 +798,8 @@ def planear_agarre(s, limon, a_canasta=False):
         m_ent = [f"entra de frente desde {d / 10:.0f} cm (desde {ENTRADA_MM[0] / 10:.0f} no llega)"]
     else:
         m_ent = []
+    m_ent = m_abajo + m_ent + ([f"entra desde {abajo / 10:.0f} cm abajo y sube ({ABAJO_ATRAS_MM / 10:.0f} cm "
+                                f"más cerca de J1 que el agarre de frente)"] if sube else [])
     ti = None
     for d_ti in sorted({TIRON_MM, min(TIRON_MM, 20.0)}, reverse=True):
         for dz in sorted({TIRON_ABAJO_MM, TIRON_ABAJO_MM * 0.6, TIRON_ABAJO_MM * 0.3, 0.0}, reverse=True):
@@ -778,8 +820,10 @@ def planear_agarre(s, limon, a_canasta=False):
     sa, m_ret = con_margen(MARGEN_SALIDA_CARGA, planear_salida_max, de)
     if sa is None:
         return None, ["salida: " + "; ".join(m_ret)]
+    entra = pa[:len(pa) - len(sube)]   # 1/12: sin la subida (desde abajo)
     comun = [("cmd", "pz w 0"), ("cmd", "mn w 0"),   # servos a su velocidad máxima (salto directo)
-             ("servo", "pz a"), ("ir frente al limón", pa[:-1]), ("entrar de frente", pa[-1:]),
+             ("servo", "pz a"), ("ir frente al limón", entra[:-1]), ("entrar de frente", entra[-1:])] + (
+            [("subir al limón", sube)] if sube else []) + [
              ("servo", f"pz {AGARRAR_PINZA_US}"), ("tirar", ti), ("servo", TIRON_MUNECA),
              ("arrastrar con J1", [de]), ("salir de frente", sa), ("servo", "mn 0")]
     if a_canasta:
@@ -1317,6 +1361,22 @@ def sesion(args):
                             print("[Ctrl+C: \"s\", las tres se sostienen donde están]")
                     else:
                         print("cancelada")
+            elif w[0] == "abajo":   # 1/12: entrar desde abajo (ENTRADA_ABAJO_MM; 0 = de frente) y ABAJO_ATRAS_MM
+                global ENTRADA_ABAJO_MM, ABAJO_ATRAS_MM
+                try:
+                    if len(w) in (2, 3):
+                        mm = float(w[1])
+                        atras = float(w[2]) if len(w) == 3 else ABAJO_ATRAS_MM
+                        if not (0 <= mm <= 120 and -50 <= atras <= 120):
+                            raise ValueError
+                        ENTRADA_ABAJO_MM, ABAJO_ATRAS_MM = mm, atras
+                    elif len(w) != 1:
+                        raise ValueError
+                except ValueError:
+                    print("Uso: abajo [<mm abajo> [<mm atrás>]]  (abajo 0 a 120, 0 = de frente; atrás -50 a 120)")
+                    continue
+                print("[entrada: " + (f"desde {ENTRADA_ABAJO_MM:.0f} mm abajo del limón y sube, {ABAJO_ATRAS_MM:.0f} mm "
+                                       f"más cerca de J1" if ENTRADA_ABAJO_MM else "de frente") + "]")
             elif w[0] == "tiron":   # cuánto baja (23/11; antes subía) y retrocede con el limón antes de la muñeca
                 global TIRON_MM, TIRON_ABAJO_MM
                 try:
