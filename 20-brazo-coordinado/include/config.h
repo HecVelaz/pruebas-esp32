@@ -199,7 +199,10 @@ constexpr ConfigArticulacion CFG_J1 = {
     17.0f, 17.0f, 17.0f, 17.0f, 0.0f,     // feedforward de 12 (sin gravedad)
     2.0f, 30.0f, 60.0f, 3.0f, 0.3f, 0.6f, 200,
     3.0f, 8.0f, 0.0f, 0.2f,               // sostener (J1 se autobloquea por la correa: frena enseguida)
-    1.5f, 2.0f, 2.0f, 50.0f, 130.0f, 1500, 3.0f, 1.5f,  // homing a 1,5 °/s (2026-11-03, antes 1; rápido a 3 °/s)
+    1.5f, 2.0f, 2.0f, 50.0f, 130.0f, 1500, 8.0f, 1.5f,  // homing a 1,5 °/s (2026-11-03, antes 1; rápido a 3 °/s)
+    // 01/12, usuario: homingVelRapida 3 -> 8 °/s. A 3 °/s J1 iba a pulsos y hacía vibrar la pinza (pega con ~30 %, se
+    // dispara a ~6 °/s y se vuelve a pegar con ~18 %; trayectorias del 10-11/11 y logs/homing_j1_20261201_1033 en la
+    // Pi). El último 1,5° sigue a 1,5 °/s (precisión del cero). Sin cero (1.er homing) sigue a 1,5: después de la demo
     // 30/11 (brazo reimpreso): pasos chicos de J1 hacia abajo se cortaban "sin cuentas" (no despegaba antes de 150 ms
     // con 25 %). arranquePct 25 -> 45, sinCuentasMs 150 -> 300 y atascoDuty 35 -> 50 (como J2/J3 el 04/11)
     2.0f, 50.0f, 300, 45.0f, 300, 5.0f, 100, 30.0f,
