@@ -524,8 +524,8 @@ DE_PASO = {"ir frente al limón": (True, False), "salir de frente": (True, True)
 
 # Con el limón recién arrancado (tirar, arrastrar, salir) los mv van a la mitad (18/11: a velocidad 1 la salida cortaba
 # por atraso); el resto a la velocidad de siempre (firmware: 1, aproximación 4 °/s, asentamiento 0,5 s)
-# 30/11 (usuario): "a la canasta" también a la mitad: con el brazo nuevo el pliegue iba muy rápido y fuerte
-CON_CARGA = ("entrar de frente", "tirar", "arrastrar con J1", "salir de frente", "a la canasta")   # entrar: más preciso (18/11)
+# 30/11 (usuario): "a la canasta" e "ir frente al limón" también a la mitad: con el brazo nuevo iban muy de golpe
+CON_CARGA = ("ir frente al limón", "entrar de frente", "tirar", "arrastrar con J1", "salir de frente", "a la canasta")   # entrar: más preciso (18/11)
 VEL_CARGA, VEL_NORMAL = "vel 0.5 4 0.5", "vel 1 4 0.5"
 
 
