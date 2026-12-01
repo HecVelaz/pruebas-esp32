@@ -441,19 +441,41 @@ REPOSO = (3.0, 17.0, 4.0)
 # la canasta; la vuelta, al revés. Modelo: sin choques; la pinza a ~14 cm del mástil con J1 en 130
 # J3 80 y no 81,7 (la del joystick): con "mv" J3 se cortó en 80,94 por "sin cuentas" (cerca del punto muerto del cuatro
 # barras está dura y la aproximación final va lenta); 80 sigue siendo "plegado" (>= 78)
-CANASTA = (130.0, 46.7, 64.0)   # 30/11 pieza nueva: J3 80 -> 64 (se traba en 66,2)
+# 1/12, usuario: J3 plegada a 63 (antes 64). Plegando 50 -> 64 con J2 en 46,7 el cuatro barras empujaba a J2 y el
+# firmware la cortaba ("se mueve al revés"): 2 de 4 agarres en Rodear árbol. 63 sigue siendo plegado para el firmware
+# (SOLTAR_Q3_MIN 62) y para el puente (FOLDED_Q3_MIN 62,3); ese tramo, además, más lento (VEL_TRAMO["plegar"])
+PLEGADO_Q3 = 63.0
+CANASTA = (130.0, 46.7, PLEGADO_Q3)   # 30/11 pieza nueva: J3 80 -> 64 (se traba en 66,2); 1/12: 63
 # 18/11: con 4 "mv" (esperando firmes en cada uno) soltar tardaba ~30 s y la vuelta otro tanto. Ahora J1 gira al frente
 # mientras suben J2/J3 (J1 100 < 115: no hace falta plegado) y los intermedios van "de paso" (mvp)
 # Segunda versión: J3 ya sube a 50 mientras gira J1 (sigue dentro de la franja) y la canasta también de paso
-CAMINO_CANASTA = [(100.0, 46.7, 50.0), (100.0, 46.7, 64.0), CANASTA]
+CAMINO_CANASTA = [(100.0, 46.7, 50.0), (100.0, 46.7, PLEGADO_Q3), CANASTA]
+
+
+def tramos_canasta(camino):
+    """1/12: el camino a la canasta en tramos: el de plegar J3 (de abajo de PLEGADO_Q3 hasta ahí) va aparte, a
+    VEL_TRAMO["plegar"]; el resto, "a la canasta"."""
+    i = next((i for i in range(1, len(camino)) if camino[i][2] >= PLEGADO_Q3 > camino[i - 1][2] + 1.0), None)
+    if i is None:
+        return [("a la canasta", camino)]
+    return [(n, c) for n, c in (("a la canasta", camino[:i]), ("plegar", camino[i:i + 1]),
+                                ("a la canasta", camino[i + 1:])) if c]
 
 
 def soltar(placa, timeout, volver=True):
     """Lleva el limón a la canasta, abre la pinza y (con volver) regresa al reposo. True si todo anduvo."""
     print("== soltar en la canasta")
     t0 = time.time()
-    if not ejecutar(placa, CAMINO_CANASTA, timeout, de_paso=True, ultimo_de_paso=True):
-        return False
+    for nombre, camino in tramos_canasta(CAMINO_CANASTA):   # 1/12: el plegado de J3, más lento
+        if nombre in VEL_TRAMO:
+            placa.mandar(VEL_TRAMO[nombre])
+            time.sleep(0.2)
+        ok = ejecutar(placa, camino, timeout, de_paso=True, ultimo_de_paso=True)
+        if nombre in VEL_TRAMO:
+            placa.mandar(VEL_NORMAL)
+            time.sleep(0.2)
+        if not ok:
+            return False
     if not servo(placa, "pz a"):
         return False
     time.sleep(0.5)   # que caiga
@@ -519,7 +541,7 @@ def servo(placa, cmd, timeout=8.0):
 # invertía con la carga). Entrar al limón sigue preciso (mv); el punto frente al limón también (de él sale la recta)
 DE_PASO = {"ir frente al limón": (True, False), "salir de frente": (True, True), "reposo": (True, False),
            "tirar": (True, True), "arrastrar con J1": (True, True), "a la canasta": (True, True),
-           "desplegar": (True, True)}
+           "desplegar": (True, True), "plegar": (True, True)}
 
 
 # Con el limón recién arrancado (tirar, arrastrar, salir) los mv van a la mitad (18/11: a velocidad 1 la salida cortaba
@@ -527,6 +549,9 @@ DE_PASO = {"ir frente al limón": (True, False), "salir de frente": (True, True)
 # 30/11 (usuario): "a la canasta" e "ir frente al limón" también a la mitad: con el brazo nuevo iban muy de golpe
 CON_CARGA = ("ir frente al limón", "entrar de frente", "tirar", "arrastrar con J1", "salir de frente", "a la canasta")   # entrar: más preciso (18/11)
 VEL_CARGA, VEL_NORMAL = "vel 0.5 4 0.5", "vel 1 4 0.5"
+# 1/12, usuario: tramos con su propia velocidad (gana sobre CON_CARGA): plegar J3 a la mitad de la de carga, para que
+# empuje menos a J2 por el cuatro barras
+VEL_TRAMO = {"plegar": "vel 0.25 4 0.5"}
 
 
 def correr_tarea(placa, pasos, timeout):
@@ -545,9 +570,10 @@ def correr_tarea(placa, pasos, timeout):
             tiempos.append((cosa, time.time() - t))
             continue
         print(f"== {nombre}")
-        con_carga = nombre in CON_CARGA
+        vel = VEL_TRAMO.get(nombre, VEL_CARGA if nombre in CON_CARGA else None)
+        con_carga = vel is not None
         if con_carga:
-            placa.mandar(VEL_CARGA)
+            placa.mandar(vel)
             time.sleep(0.2)
         de_paso, ultimo = DE_PASO.get(nombre, (False, False))
         ok = ejecutar(placa, cosa, timeout, de_paso=de_paso, ultimo_de_paso=ultimo)
@@ -765,7 +791,7 @@ def planear_agarre(s, limon, a_canasta=False):
         if sa[-1][1] < 63.0 and not (con_zona(revisar_camino, sa[-1], plegar[0]) +
                                      con_zona(revisar_camino, plegar[0], plegar[1]) +
                                      con_zona(revisar_camino, plegar[1], (k.Q1_LIM[1],) + CANASTA[1:])):
-            return comun + [("a la canasta", plegar), ("servo", "pz a")], m_ent + m_ret
+            return comun + tramos_canasta(plegar) + [("servo", "pz a")], m_ent + m_ret
         camino = CAMINO_CANASTA
         m_c = con_zona(revisar_camino, sa[-1], camino[0]) + con_zona(revisar_camino, camino[0], camino[1])
         # El firmware (caja, J1 >= 53,5) limita J3 con J2 >= 64 y el modelo no lo sabe: 18/11 rechazó "a la canasta"
@@ -779,7 +805,7 @@ def planear_agarre(s, limon, a_canasta=False):
                    con_zona(revisar_camino, camino[1], camino[2]))
         if m_c:
             return None, ["a la canasta: " + "; ".join(m_c)]
-        return comun + [("a la canasta", camino), ("servo", "pz a")], m_ent + m_ret
+        return comun + tramos_canasta(camino) + [("servo", "pz a")], m_ent + m_ret
     rp, m = con_margen(MARGEN_SALIDA_CARGA, planear_q, sa[-1], REPOSO)
     if rp is None:
         return None, ["al reposo: " + "; ".join(m)]
@@ -1115,7 +1141,7 @@ def recuperar_a_canasta(placa, timeout):
 # Cosechar varios (18/11): medir uno, agarrarlo y llevarlo a la canasta, y medir el siguiente desde ahí (en la canasta
 # el brazo está fuera de la vista de la cámara): el árbol se mueve al arrancar cada limón, así que se mide de nuevo.
 # Desde la canasta (J1 130, fuera del modelo) primero vuelve de paso a DESPLEGAR (J1 100, todavía plegado)
-DESPLEGAR = (100.0, 46.7, 64.0)   # 30/11: J3 80 -> 64, como CANASTA
+DESPLEGAR = (100.0, 46.7, PLEGADO_Q3)   # 30/11: J3 80 -> 64, como CANASTA; 1/12: 63
 VERIFICAR_MM = 60.0   # si al medir de nuevo hay un limón a menos de esto del anterior, no se agarró
 MAX_INTENTOS = 2      # por limón
 SOLTAR_Q2_MIN_PY = 42.0
