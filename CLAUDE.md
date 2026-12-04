@@ -86,6 +86,7 @@ de frutas. El **firmware del robot** (lo que ya no es una prueba de un component
 | `25-teleop-pi` | Teleop desde el celular por ROS 2 + micro-ROS en la Pi: tracción (firmware `ros` de la base) y brazo con el control de 20 (env `ros`), pinza y muñeca; página horizontal |
 | `26-sim-alcance-arbolito` | Simulación en Python (sin placa) de la estación de trabajo: qué limones del arbolito agarra el brazo (planificador de `20`, cámara, dimensiones del robot) y dónde parar al navegar |
 | `27-aruco-arbol` | Marcas ArUco (DICT_4X4_50, IDs 0–3, 15 cm) en las 4 caras de la base del arbolito para encontrarlo en el aula y saber en qué parada está; después, el detector en la Pi |
+| `28-corriente-acs712` | Corriente del servo de apertura de la pinza con un ACS712 (30A, OUT por divisor 10 k / 20 k a GPIO 15) para detectar el agarre, en la WROOM |
 | `notas/` | Estado, decisiones, pendientes, pines y flujo de trabajo (no es una prueba) |
 
 `12`–`14`: `tools/` es un enlace a `10-control-lazo-cerrado/tools`.

@@ -1,9 +1,19 @@
-# Pendientes de pruebas-esp32 (al 2026-11-21, cierre de la madrugada)
+# Pendientes de pruebas-esp32 (al 2026-12-04)
 
 <!-- Movido desde CLAUDE.md (2026-10-22). Los bloques "Pendiente GPS", "Pendiente" de 08 y "Falta" se movieron
      tal cual; el resto se copió de los "Pendiente:" que siguen dentro de cada entrada de BITACORA.md. -->
 
-## Lo inmediato (meta: viernes 27/11, cosechar con navegación) — recolección desde la app
+## Lo inmediato — `28-corriente-acs712`
+
+1. **Montar el ACS712** (12 V apagados; divisor antes de OUT; medir VCC 5 V, OUT ~2,5 V, D15 ~1,67 V). Confirmar la
+   variante en el chip (05B / 20A / 30A → `SENS_MV_POR_A`).
+2. Ensayos con `tools/acs712.py`: quieto (ruido del cero), abrir/cerrar en vacío, cerrar sobre un limón hasta trabar
+   (los que mueven el servo los dispara el usuario). Signo al cerrar; umbrales "agarró" y "no apretar más" (MEDIR).
+3. **Restaurar la WROOM** con `respaldo_wroom_20261204.bin` (`write-flash 0x0`, 12 V apagados) y relanzar el agente
+   del brazo y `vigilar_agentes.sh` (o `arrancar_pi.sh`). Hasta entonces la app no maneja el brazo.
+4. Después de ver los datos (tarea aparte): integrar el ACS712 en 20 (`pz c` con corte por corriente).
+
+## Recolección desde la app (lista del 21/11: revisar con el usuario qué sigue vigente)
 
 1. **Limón bajo (~30 cm del piso) no se agarra** (21/11: 2 intentos fallidos; el alto, a ~46 cm, al primer intento con
    `GRASP_RAISE_MM` = +2 cm). Preguntar al usuario qué hizo la pinza (por debajo / arriba / corta / lo empujó) y, según

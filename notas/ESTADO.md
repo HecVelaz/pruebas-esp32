@@ -1,8 +1,16 @@
-# Estado de pruebas-esp32 (al 2026-11-21, cierre de la madrugada)
+# Estado de pruebas-esp32 (al 2026-12-04)
 
 Foto de hoy. Historia y CSV en `BITACORA.md`; lo que sigue en `PENDIENTES.md`; pines de la S3 en `PINES_S3.md`.
 
-## Recolección desde la app (lo actual)
+## Prueba en curso: `28-corriente-acs712` (4/12)
+
+- Firmware, driver `lib/ACS712` y `tools/acs712.py` listos; **el sensor todavía no está montado**. Módulo 30A
+  (66 mV/A), divisor 10 k + 20 k. Falta: montarlo, cero ~1667 mV, ensayos quieto / vacío / limón y umbrales.
+- **La WROOM del brazo tiene cargada la 28** (no el micro-ROS de 20): en la Pi están **detenidos el agente del
+  brazo y `vigilar_agentes.sh`** (la base y el puente siguen). Respaldo del micro-ROS de 20:
+  `~/firmware/28-corriente-acs712/respaldo_wroom_20261204.bin` (restaurar con `write-flash 0x0`, 12 V apagados).
+
+## Recolección desde la app
 
 - **App Arturito** (`recolector_de_frutas/app/android-app`, 0.11.1, Xiaomi Pad 5) + **puente** (`app/robot-bridge`,
   en la Pi `~/arturito-bridge-0.9.0`, `127.0.0.1:18006`). Tablet por USB a la notebook: `adb reverse tcp:18006
@@ -41,35 +49,23 @@ Foto de hoy. Historia y CSV en `BITACORA.md`; lo que sigue en `PENDIENTES.md`; p
 
 ## Brazo (`20-brazo-coordinado`, WROOM)
 
-- **WROOM de la Pi: env `ros` (micro-ROS) de la fuente `750ba4c`** (`~/arturito-build/20261120/firmware.bin`,
-  `62695d4a…`; respaldo de antes `respaldo_wroom_20261120.bin` = el serie del 19/11). Agente:
-  `ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`; se conecta
-  solo; si no, pulso en EN por software (RTS, DTR suelto) **con los 12 V apagados**. Respuestas por `/brazo/respuesta`.
-- **Pose plegada** (`SOLTAR_*`): J1 hasta 130 solo con J2 42–51 y J3 ≥ 78. J3 cerca de 80 está dura: con destino 80 a
-  veces corta por "sin cuentas" (la misión ya no se lo pide al girar J1 hacia la canasta).
-- Cosecha (`punta.py`): entra de frente 2,8 cm más allá del centro, cierra, sube 5 y retrocede 5 cm, gira la muñeca,
-  arrastra con J1, sale y va a la canasta (J1 130 / J2 46,7 / J3 80). Necesita r > ~50 cm para entrar desde 10 cm.
-  Visión → brazo: `z = 23,1 + 0,718·z_visión` + ajuste fino de 9 puntos.
-- Homing → J1 3°, J2 6°, J3 3°; reposo `mv 3 17 4`; repetibilidad 0,13 / 0,20 / 0,06°. Abrir el puerto serie reinicia
-  la WROOM.
-
-## Pinza y muñeca (servos)
-
+- Último micro-ROS de 20 (TFmini-S 25/11, homing de J1 a 8 °/s 1/12, brazo con la pieza nueva 30/11) = el respaldo
+  `~/firmware/28-corriente-acs712/respaldo_wroom_20261204.bin`. Agente: `ros2 run micro_ros_agent micro_ros_agent
+  serial --dev /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`; si no conecta, pulso en EN (RTS) **con los 12 V
+  apagados**. Respuestas por `/brazo/respuesta`. Abrir el puerto serie puede reiniciar la WROOM.
+- Pose plegada: J3 se pliega a 63 en un tramo aparte (a 64 el cuatro barras empujaba a J2); J1 a 130 sin tocar el
+  mástil. Cosecha (`punta.py`): agarre de frente, acercamiento lento (0,35 / 0,25), ajuste fino del 2/12 (7 puntos).
+- Homing → J1 3°, J2 6°, J3 3°; reposo `mv 3 17 4`; repetibilidad 0,13 / 0,20 / 0,06°.
 - Pinza RDS3218, GPIO 4: abierta `pz a` = 500 µs, **cerrada `pz c` = 1200**. Muñeca GPIO 14 (cero 1500, ±90° en
-  860 / 2150 µs).
-
-## Teleop (25)
-
-- Página del celular (`25/tools/teleop.py`, puerto 8000) con el env `ros` del brazo: ahora la WROOM ya lo tiene, con la
-  pose plegada. Afuera la Pi entra al hotspot `POCO X6 Pro 5G`.
+  860 / 2150 µs). Teleop del celular: `25/tools/teleop.py` (puerto 8000).
 
 ## Máquinas
 
 - Pi 5 `r2d2@100.116.96.71` (Tailscale), **con la fuente oficial de 27 W** (con la powerbank se reiniciaba por bajo
   voltaje; `vcgencmd get_throttled` → `0x0`). Placas por USB (S3 `/dev/ttyACM0`, WROOM `/dev/ttyUSB0`). Se compila en
   la notebook y se flashea con `~/venvs/esptool/bin/esptool` desde la Pi. Apagar: `sudo shutdown now`.
-- Binarios: WROOM `~/arturito-build/20261120/firmware.bin` (cargado, `ros`), `~/firmware/brazo20_serie_20261119.bin`
-  (serie, para `recolectar.py`/`punta.py`), `respaldo_wroom_20261112.bin`; S3 `base_ros_20261117_imu` (cargado).
+- Binarios: WROOM con la 28 cargada (ver arriba); serie de 20 `~/firmware/brazo20_serie_20261119.bin` (para
+  `recolectar.py`); S3 `base_ros_20261117_imu` (cargado).
 - Notebook: SDK Android en `~/Android/Sdk` (sin Android Studio); regla udev `/etc/udev/rules.d/51-android.rules`.
 
 ## Pruebas terminadas

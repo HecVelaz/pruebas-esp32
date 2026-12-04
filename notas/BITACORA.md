@@ -1613,3 +1613,26 @@ de `CLAUDE.md`, movido tal cual el 2026-10-22 (algunas cubren varios días).
 - Flasheado en la WROOM desde la Pi (12 V apagados): respaldo completo a 115200 (a 460800 el CH340 corrompe)
   `~/arturito-build/20261125_lidar/respaldo_wroom_20261125.bin`, `write-flash 0x10000 firmware.bin`. Mide ~0,28 m quieto.
 - Detalle del uso en Rodear árbol: bitácora de recolector_de_frutas (25–26/11).
+
+## 2026-12-04 — 28-corriente-acs712 (firmware sin el sensor montado) y README del repo
+
+- **Prueba nueva `28-corriente-acs712`** (conexionado de `docs/CONEXIONES.md` § ACS712 y `placa_wroom.html` h-acs, sin
+  cambios): servo de apertura (GPIO 4, `ServoPWM` de 21 por `symlink://`) y ACS712 por GPIO 15 (ADC2) con divisor
+  10 k / 20 k (×1,5). Driver nuevo `lib/ACS712` (sin `Serial` ni pines, para 20 después). Módulo con serigrafía
+  "30A range Current Module" → 66 mV/A (confirmar la línea del chip). Cero al arrancar con el servo suelto (500
+  lecturas, 11 dB); cada 20 ms promedio de 64 lecturas **repartidas en el período del servo** → CSV
+  `t_ms,grados,mV_crudo,I_A`; mensajes con `#`. `a <grados>` (0 = 1500 µs cerrado, 90 = 500 µs abierto; `pz c` =
+  27°), `c`, `s`, `w`, `e`. Protección: |I| > 3 A durante 2 s suelta el servo (MEDIR). `pio run` sin warnings con
+  `-Wall -Wextra`.
+- `tools/acs712.py grabar` (CSV en `resultados/` con fecha y hora, comandos y mensajes como comentarios `# t_ms=`,
+  `--secuencia "a 90; 3; a 0"`) y `graficar` (I y grados vs t, marca los comandos). En la Pi va en
+  `~/scripts/28-corriente-acs712/tools/` (`~/venvs/esptool/bin/python`; la Pi no tiene matplotlib).
+- **Flasheo en la Pi** (12 V apagados): se detuvieron `vigilar_agentes.sh` (relanza el agente si muere) y el agente
+  del brazo; respaldo `~/firmware/28-corriente-acs712/respaldo_wroom_20261204.bin` (`a8b481a0…`, 3:15 a 230400; el
+  `0xff` en 0x0 es normal en el ESP32: bootloader en 0x1000 y app en 0x10000 válidos con `image-info`); flasheo
+  `write-flash 0x1000 bootloader 0x8000 partitions 0xe000 boot_app0 0x10000 firmware`.
+- **Sin el sensor montado** (el usuario lo monta después): cero al arrancar 3157 mV y después el pin flota (~210 mV
+  bajando). El aviso de cero fuera de 1400–1950 mV saltó. Abrir el puerto esta vez no reinició la WROOM.
+- La 28 **queda cargada** en la WROOM (pedido del usuario) con el agente del brazo y el vigilante detenidos.
+- `README.md` en la raíz para GitHub (`fae9525`, push): diagrama del robot (mermaid), etapas de las pruebas, métricas
+  principales y 5 imágenes de `resultados/` / `simulaciones/`.

@@ -83,6 +83,9 @@
 		},
 		{
 			"path": "27-aruco-arbol"
+		},
+		{
+			"path": "28-corriente-acs712"
 		}
 	],
 	"settings": {
