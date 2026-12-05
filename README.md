@@ -81,6 +81,24 @@ desde esa parada.</sub></td>
 </tr>
 </table>
 
+## 🎬 Videos
+
+Todas las pruebas filmadas están en el [canal de YouTube](https://www.youtube.com/@hectordejesusvelazquezojed6437/playlists),
+una lista por entrega. Tocá una miniatura para abrir la lista.
+
+<table>
+<tr>
+<td width="33%" align="center"><a href="https://www.youtube.com/playlist?list=PLWtzqMv9awVo"><img src="https://i.ytimg.com/vi/RdY4UUS9w7Y/hqdefault.jpg" alt="Entrega 5 Robótica 1"></a><br><sub><b>Robótica 1 · Entrega 5</b></sub></td>
+<td width="33%" align="center"><a href="https://www.youtube.com/playlist?list=PLQCLakFxinI0"><img src="https://i.ytimg.com/vi/N8ZAt2xnw8k/hqdefault.jpg" alt="Entrega 6 Robótica 1"></a><br><sub><b>Robótica 1 · Entrega 6</b></sub></td>
+<td width="33%" align="center"><a href="https://www.youtube.com/playlist?list=PLCqFYF4AEA5M"><img src="https://i.ytimg.com/vi/bvTBD7E0DD0/hqdefault.jpg" alt="Entrega 8 Robótica 1"></a><br><sub><b>Robótica 1 · Entrega 8</b></sub></td>
+</tr>
+<tr>
+<td align="center"><a href="https://www.youtube.com/playlist?list=PLfR0IEEcg7ws"><img src="https://i.ytimg.com/vi/G4drQcdQL2o/hqdefault.jpg" alt="Entrega 9 Robótica 1"></a><br><sub><b>Robótica 1 · Entrega 9</b></sub></td>
+<td align="center"><a href="https://www.youtube.com/playlist?list=PLa3OAG4TCwaY"><img src="https://i.ytimg.com/vi/UKhHBwPL9gA/hqdefault.jpg" alt="Entrega 1 Robótica 2"></a><br><sub><b>Robótica 2 · Entrega 1</b></sub></td>
+<td align="center"><a href="https://www.youtube.com/playlist?list=PLUWFQWl_KQVU"><img src="https://i.ytimg.com/vi/9pYp3Bza95c/hqdefault.jpg" alt="Entrega 7 Robótica 2"></a><br><sub><b>Robótica 2 · Entrega 7</b></sub></td>
+</tr>
+</table>
+
 ## Cómo está organizado
 
 ```
