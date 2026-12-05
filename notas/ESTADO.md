@@ -10,11 +10,10 @@ Foto de hoy. Historia y CSV en `BITACORA.md`; lo que sigue en `PENDIENTES.md`; p
 - **ADC2 / DTR:** con la línea DTR del CH340 inactiva (puerto cerrado, arranque) el GPIO 15 lee ~480 mV de más
   (≈ 11 A). Con el puerto abierto por `acs712.py` lee bien: mandar `c` después de abrir. `g` mide por diferencia y
   no depende del cero. El usuario no quiere mover cables (ADC1 quedaría como arreglo de fondo).
-- Falta: llevar el on/off a 20 (`pz c` → "agarró sí/no" por `/brazo/respuesta`) y restaurar la WROOM.
-- **La WROOM del brazo tiene cargada la 28** (no el micro-ROS de 20): en la Pi están **detenidos el agente del
-  brazo y `vigilar_agentes.sh`** (la base y el puente siguen). **Si la Pi se reinicia, los dos vuelven a arrancar
-  solos y toman `/dev/ttyUSB0`** (pasó el 5/12): detenerlos antes de usar la 28. Respaldo del micro-ROS de 20:
-  `~/firmware/28-corriente-acs712/respaldo_wroom_20261204.bin` (restaurar con `write-flash 0x0`, 12 V apagados).
+- Falta: llevar el on/off a 20 (`pz c` → "agarró sí/no" por `/brazo/respuesta`).
+- **WROOM restaurada (5/12 19:52)** con el micro-ROS de 20 (`respaldo_wroom_20261204.bin`, `write-flash 0x0`, hash
+  verificado); vigilante y agente del brazo relanzados, sesión establecida. Para volver a usar la 28: detenerlos
+  (si la Pi se reinicia, arrancan solos y toman `/dev/ttyUSB0`) y flashear su `firmware.bin` en 0x10000.
 
 ## Recolección desde la app
 
@@ -70,7 +69,7 @@ Foto de hoy. Historia y CSV en `BITACORA.md`; lo que sigue en `PENDIENTES.md`; p
 - Pi 5 `r2d2@100.116.96.71` (Tailscale), **con la fuente oficial de 27 W** (con la powerbank se reiniciaba por bajo
   voltaje; `vcgencmd get_throttled` → `0x0`). Placas por USB (S3 `/dev/ttyACM0`, WROOM `/dev/ttyUSB0`). Se compila en
   la notebook y se flashea con `~/venvs/esptool/bin/esptool` desde la Pi. Apagar: `sudo shutdown now`.
-- Binarios: WROOM con la 28 cargada (ver arriba); serie de 20 `~/firmware/brazo20_serie_20261119.bin` (para
+- Binarios: WROOM con el micro-ROS de 20 (respaldo del 4/12, restaurado el 5/12); serie de 20 `~/firmware/brazo20_serie_20261119.bin` (para
   `recolectar.py`); S3 `base_ros_20261117_imu` (cargado).
 - Notebook: SDK Android en `~/Android/Sdk` (sin Android Studio); regla udev `/etc/udev/rules.d/51-android.rules`.
 

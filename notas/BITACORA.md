@@ -1659,3 +1659,5 @@ de `CLAUDE.md`, movido tal cual el 2026-10-22 (algunas cubren varios días).
 - La WROOM sigue con la 28; agente del brazo y vigilante detenidos en la Pi.
 - Commit `ca73926` (push). Recomendado seguir en una sesión de `recolector_de_frutas`: on/off en `pz c` del firmware
   del brazo → `/brazo/respuesta`, reintento si no agarró y detección de limón suelto después del tirón (DECISIONES).
+- 19:52: WROOM restaurada con `respaldo_wroom_20261204.bin` (`write-flash 0x0`, 66 s a 230400, hash verificado);
+  `vigilar_agentes.sh` relanzado y este relanzó el agente del brazo → sesión establecida.

@@ -12,8 +12,7 @@
    reintente. Medir por diferencia (ADC2 / DTR) y ver con qué DTR abre el puerto el agente micro-ROS.
    Después: estrategias de confirmación en la recolección / app (reintento ante NO, limón suelto tras el tirón,
    caída durante el viaje a la canasta; opcional, la cámara).
-3. **Restaurar la WROOM** con `respaldo_wroom_20261204.bin` (`write-flash 0x0`, 12 V apagados) y relanzar el agente
-   del brazo y `vigilar_agentes.sh` (o `arrancar_pi.sh`). Hasta entonces la app no maneja el brazo.
+3. ~~Restaurar la WROOM~~ (5/12, hecho: micro-ROS de 20, vigilante y agente del brazo andando).
 4. Decidir si importa que con el limón el servo quede trabado a ~4,5 A mientras lo lleva a la canasta (se calienta).
 
 ## Recolección desde la app (lista del 21/11: revisar con el usuario qué sigue vigente)
