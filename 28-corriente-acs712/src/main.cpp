@@ -7,7 +7,9 @@
 // grados = apertura del dedo (0 = cerrado, 1500 us; 90 = abierto, 500 us), "nan" si el servo está suelto;
 // mV_crudo = promedio en el pin (después del divisor); I_A = corriente del servo.
 // Los mensajes empiezan con "#" para que no se mezclen con el CSV.
-// Comandos (115200): a <grados> | c | s | w <°/s> | e | ?
+// Comandos (115200): a <grados> | g [grados] | c | s | w <°/s> | e | ?
+// Cero: el ADC2 del GPIO 15 lee ~480 mV de más si la línea DTR del CH340 está inactiva (puerto cerrado, arranque):
+// el cero que se mide al arrancar no vale. Mandar "c" con el puerto ya abierto (acs712.py deja DTR activa).
 #include <Arduino.h>
 #include <math.h>
 #include "pins.h"
@@ -18,7 +20,7 @@
 // Módulo "30A range Current Module" (usuario, 4/12): 66 mV/A. Si el chip dice ACS712ELCTR-05B → 185, -20A → 100.
 constexpr float SENS_MV_POR_A = 66;
 constexpr float FACTOR_DIVISOR = (10.0f + 20.0f) / 20.0f;  // 10 kΩ en serie, 20 kΩ a GND: ×1,5
-constexpr int SIGNO = 1;            // MEDIR: si al cerrar la corriente da negativa, poner -1 (o invertir IP+ / IP−)
+constexpr int SIGNO = -1;           // 5/12: al cerrar daba negativa con el cableado montado (ensayo vacío)
 constexpr int N_CERO = 500;
 constexpr uint32_t SEPARACION_CERO_US = 300;  // 500 × 0,3 ms = 150 ms (más de 7 períodos del servo)
 constexpr uint32_t PERIODO_US = 20000;        // una línea CSV cada 20 ms
@@ -36,6 +38,15 @@ constexpr float W_INICIAL = 45;               // °/s, como en 23
 constexpr float I_CORTE_A = 3.0f;
 constexpr uint32_t T_CORTE_MS = 2000;
 
+// ---------- Prueba on/off del agarre (comando g) ----------
+// 5/12: con el limón el dedo se traba a ~30° y queda en ~4,5 A; sin limón, quieto en 15°, 0,14 A. Se mide por
+// diferencia (cerrada − abierta) para que no importe el error del cero (ADC2 / DTR: ~11 A de corrimiento).
+constexpr float G_AGARRE = 27;                // ° = pz c del firmware 20 (1200 us)
+constexpr uint32_t T_ASENTAR_MS = 300;        // después de llegar al destino
+constexpr int N_MEDIR = 10;                   // ventanas de 20 ms = 200 ms
+constexpr float DI_SI_A = 2.0f;               // ΔI > 2 A → agarró
+constexpr float DI_NO_A = 1.0f;               // ΔI < 1 A → no agarró (entre los dos: dudoso)
+
 ACS712 acs;
 ServoPWM pinza;
 float w = W_INICIAL;
@@ -50,9 +61,18 @@ uint32_t sumaVentana = 0;
 uint32_t tInicioSobre = 0;
 bool sobreCorte = false;
 
+// Prueba on/off en curso (comando g): REF (abierta, quieta) → CERRANDO → ASENTAR → MEDIR.
+enum class Fase { NADA, REF, CERRANDO, ASENTAR, MEDIR };
+Fase fase = Fase::NADA;
+float gCierre = G_AGARRE;
+float sumaI = 0, iRef = 0;
+int nI = 0;
+uint32_t tFase = 0;
+
 void ayuda() {
   Serial.println(F("# Comandos:"));
   Serial.println(F("#   a <grados>  apertura del dedo: 0 = cerrado (1500 us) .. 90 = abierto (500 us); con rampa"));
+  Serial.println(F("#   g [grados]  prueba on/off: I abierta, cierra a 27 (o grados), I cerrada -> AGARRO SI / NO"));
   Serial.println(F("#   c           recalibrar el cero (con el servo quieto; mejor suelto: \"s\" primero)"));
   Serial.println(F("#   s           soltar el servo (sin pulsos, no hace fuerza)"));
   Serial.println(F("#   w <grad/s>  velocidad de la rampa (0 = salto directo)"));
@@ -94,13 +114,27 @@ void procesar(String linea) {
         g = constrain(g, 0.0f, GRADOS_MAX);
       }
       bool estabaSuelto = pinza.suelto();
+      fase = Fase::NADA;
       pinza.irA(usDeGrados(g));
       Serial.printf("# VA %.1f grados (%u us)%s\n", gradosDeUs(pinza.destinoUs()), pinza.destinoUs(),
                     estabaSuelto ? " (estaba suelto: salto directo)" : "");
       break;
     }
+    case 'g': {
+      float g = resto.isEmpty() ? G_AGARRE : constrain(resto.toFloat(), 0.0f, GRADOS_MAX);
+      if (pinza.suelto() || !pinza.enDestino() || gradosDeUs(pinza.actualUs()) < g + 10) {
+        Serial.printf("# ERROR la pinza tiene que estar abierta y quieta (a 90) antes de g\n");
+        return;
+      }
+      gCierre = g;
+      fase = Fase::REF;
+      sumaI = 0;
+      nI = 0;
+      Serial.printf("# AGARRE: midiendo abierta (%.1f grados), después cierra a %.1f\n", gradosDeUs(pinza.actualUs()), g);
+      break;
+    }
     case 'c': calibrar(); break;
-    case 's': pinza.soltar(); Serial.println(F("# SUELTO")); break;
+    case 's': fase = Fase::NADA; pinza.soltar(); Serial.println(F("# SUELTO")); break;
     case 'w':
       if (!resto.isEmpty()) {
         w = max(0.0f, resto.toFloat());
@@ -170,6 +204,40 @@ void loop() {
 
     if (pinza.suelto()) Serial.printf("%lu,nan,%.1f,%.3f\n", (unsigned long)millis(), mv, i);
     else Serial.printf("%lu,%.1f,%.1f,%.3f\n", (unsigned long)millis(), gradosDeUs(pinza.actualUs()), mv, i);
+
+    // Prueba on/off del agarre.
+    if (fase != Fase::NADA && pinza.suelto()) {
+      fase = Fase::NADA;
+      Serial.println(F("# AGARRE cancelado: servo suelto"));
+    }
+    switch (fase) {
+      case Fase::REF:
+      case Fase::MEDIR:
+        sumaI += i;
+        if (++nI >= N_MEDIR) {
+          float im = sumaI / nI;
+          sumaI = 0;
+          nI = 0;
+          if (fase == Fase::REF) {
+            iRef = im;
+            pinza.irA(usDeGrados(gCierre));
+            fase = Fase::CERRANDO;
+          } else {
+            float di = im - iRef;
+            const char *r = di > DI_SI_A ? "SI" : (di < DI_NO_A ? "NO" : "DUDOSO");
+            Serial.printf("# AGARRO %s: dI=%.2f A (abierta %.2f, cerrada %.2f)\n", r, di, iRef, im);
+            fase = Fase::NADA;
+          }
+        }
+        break;
+      case Fase::CERRANDO:
+        if (pinza.enDestino()) { fase = Fase::ASENTAR; tFase = millis(); }
+        break;
+      case Fase::ASENTAR:
+        if (millis() - tFase >= T_ASENTAR_MS) fase = Fase::MEDIR;
+        break;
+      default: break;
+    }
 
     // Protección: soltar si se queda arriba del corte demasiado tiempo.
     if (!pinza.suelto() && fabsf(i) > I_CORTE_A) {

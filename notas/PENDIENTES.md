@@ -1,17 +1,18 @@
-# Pendientes de pruebas-esp32 (al 2026-12-04)
+# Pendientes de pruebas-esp32 (al 2026-12-05)
 
 <!-- Movido desde CLAUDE.md (2026-10-22). Los bloques "Pendiente GPS", "Pendiente" de 08 y "Falta" se movieron
      tal cual; el resto se copió de los "Pendiente:" que siguen dentro de cada entrada de BITACORA.md. -->
 
 ## Lo inmediato — `28-corriente-acs712`
 
-1. **Montar el ACS712** (12 V apagados; divisor antes de OUT; medir VCC 5 V, OUT ~2,5 V, D15 ~1,67 V). Confirmar la
-   variante en el chip (05B / 20A / 30A → `SENS_MV_POR_A`).
-2. Ensayos con `tools/acs712.py`: quieto (ruido del cero), abrir/cerrar en vacío, cerrar sobre un limón hasta trabar
-   (los que mueven el servo los dispara el usuario). Signo al cerrar; umbrales "agarró" y "no apretar más" (MEDIR).
+1. ~~Montar el ACS712 y ensayos quieto / vacío / limón~~ (5/12, hecho; on/off con `g` probado). Queda confirmar la
+   variante en el chip (05B / 20A / 30A → `SENS_MV_POR_A`): para el on/off no cambia nada (ΔI 4,5 A vs 0).
+2. **Integrar el on/off en 20** (en `recolector_de_frutas/firmware`): al final de `pz c`, ΔI = I(+300 ms, 200 ms) −
+   I(abierta, justo antes) → > 2 A agarró, < 1 A no; informar por `/brazo/respuesta` para que la recolección
+   reintente. Medir por diferencia (ADC2 / DTR) y ver con qué DTR abre el puerto el agente micro-ROS.
 3. **Restaurar la WROOM** con `respaldo_wroom_20261204.bin` (`write-flash 0x0`, 12 V apagados) y relanzar el agente
    del brazo y `vigilar_agentes.sh` (o `arrancar_pi.sh`). Hasta entonces la app no maneja el brazo.
-4. Después de ver los datos (tarea aparte): integrar el ACS712 en 20 (`pz c` con corte por corriente).
+4. Decidir si importa que con el limón el servo quede trabado a ~4,5 A mientras lo lleva a la canasta (se calienta).
 
 ## Recolección desde la app (lista del 21/11: revisar con el usuario qué sigue vigente)
 

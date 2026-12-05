@@ -1636,3 +1636,24 @@ de `CLAUDE.md`, movido tal cual el 2026-10-22 (algunas cubren varios días).
 - La 28 **queda cargada** en la WROOM (pedido del usuario) con el agente del brazo y el vigilante detenidos.
 - `README.md` en la raíz para GitHub (`fae9525`, push): diagrama del robot (mermaid), etapas de las pruebas, métricas
   principales y 5 imágenes de `resultados/` / `simulaciones/`.
+
+## 2026-12-05 — 28-corriente-acs712: sensor montado, ADC2 / DTR y on/off del agarre
+
+- **Conexionado** con el diagrama `28-corriente-acs712/conexiones.html` (también artifact): bifurcación del 6 V
+  antes del sensor (muñeca directo, pinza por IP+ → IP−), GND común, VCC a 5 V, OUT por 10 k / 20 k a GPIO 15.
+  Medido: VCC 4,95 V, OUT 2,495 V, GPIO 15 1,72 V.
+- La Pi se había reiniciado: el vigilante y el agente del brazo arrancaron solos y tenían `/dev/ttyUSB0`; detenidos.
+- **Quieto:** 1647 mV en el pin, σ 1,3 mV (0,03 A). **Vacío** `a 0`: 1,3–1,5 A moviéndose; a 0° el dedo hace tope
+  (~10–15°) y queda en 4,5 A → CORTE a los 2 s; corriente negativa → `SIGNO = -1` (flasheado solo `firmware.bin` en
+  0x10000). Vacío `a 15`: positiva, 1,35 A, quieta 0,14 A.
+- **ADC2 / DTR:** el cero del arranque daba ~2130 mV contra ~1647 reales. Con pyserial y `dtr=False` el pin lee
+  2124 mV; con `dtr=True` 1647 (RTS no influye; probado con el puerto abierto, sin reinicios). El multímetro
+  marcaba 1,72 V en el pin: es la lectura del ADC2 (GPIO 15, pin de arranque) la que se corre. ADC1 (32–39) está
+  todo ocupado; el usuario no quiere mover cables → `c` con el puerto abierto y medir por diferencia.
+- **Limón (de utilería)** `a 15`: contacto con el mandado en ~35–28°, trabado 4,5–4,6 A. Probado frenar y aflojar 2°
+  al pasar 3,5 A × 60 ms (detectó en 20,3° mandado): seguía trabado, y **el RDS3218 sigue apretando ~2 s después de
+  quedarse sin pulsos**. Descartado: el usuario quiere solo un on/off (el limón es de utilería y va con el agarre de
+  siempre).
+- **`g` on/off:** I abierta 200 ms → cierra a 27° (`pz c`) → +300 ms → I cerrada 200 ms → ΔI. **Sin limón
+  `AGARRO NO` 0,01 A; con limón `AGARRO SI` 4,54 A.** CSV y PNG en `28-corriente-acs712/resultados/` (5/12).
+- La WROOM sigue con la 28; agente del brazo y vigilante detenidos en la Pi.

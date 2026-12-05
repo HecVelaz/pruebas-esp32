@@ -1,13 +1,19 @@
-# Estado de pruebas-esp32 (al 2026-12-04)
+# Estado de pruebas-esp32 (al 2026-12-05)
 
 Foto de hoy. Historia y CSV en `BITACORA.md`; lo que sigue en `PENDIENTES.md`; pines de la S3 en `PINES_S3.md`.
 
-## Prueba en curso: `28-corriente-acs712` (4/12)
+## Prueba en curso: `28-corriente-acs712` (4–5/12)
 
-- Firmware, driver `lib/ACS712` y `tools/acs712.py` listos; **el sensor todavía no está montado**. Módulo 30A
-  (66 mV/A), divisor 10 k + 20 k. Falta: montarlo, cero ~1667 mV, ensayos quieto / vacío / limón y umbrales.
+- **Sensor montado y probado (5/12)**: ACS712 en el + del servo de apertura, VCC a 5 V, OUT por 10 k / 20 k al GPIO 15.
+  Objetivo: **on/off "¿agarró?"**. Comando `g`: ΔI = I cerrada a 27° − I abierta → **sin limón 0,01 A (NO), con
+  limón 4,54 A (SI)**; umbrales > 2 A sí, < 1 A no. `SIGNO = -1`.
+- **ADC2 / DTR:** con la línea DTR del CH340 inactiva (puerto cerrado, arranque) el GPIO 15 lee ~480 mV de más
+  (≈ 11 A). Con el puerto abierto por `acs712.py` lee bien: mandar `c` después de abrir. `g` mide por diferencia y
+  no depende del cero. El usuario no quiere mover cables (ADC1 quedaría como arreglo de fondo).
+- Falta: llevar el on/off a 20 (`pz c` → "agarró sí/no" por `/brazo/respuesta`) y restaurar la WROOM.
 - **La WROOM del brazo tiene cargada la 28** (no el micro-ROS de 20): en la Pi están **detenidos el agente del
-  brazo y `vigilar_agentes.sh`** (la base y el puente siguen). Respaldo del micro-ROS de 20:
+  brazo y `vigilar_agentes.sh`** (la base y el puente siguen). **Si la Pi se reinicia, los dos vuelven a arrancar
+  solos y toman `/dev/ttyUSB0`** (pasó el 5/12): detenerlos antes de usar la 28. Respaldo del micro-ROS de 20:
   `~/firmware/28-corriente-acs712/respaldo_wroom_20261204.bin` (restaurar con `write-flash 0x0`, 12 V apagados).
 
 ## Recolección desde la app
