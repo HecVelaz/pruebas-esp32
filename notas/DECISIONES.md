@@ -161,3 +161,14 @@
 - **WROOM con el firmware micro-ROS (`ros`) actual del 20** para la app; el serie queda respaldado en `~/firmware/`.
 - **Detector v4** (Optuna, 640 px) en lugar del v3: elimina el falso limón sobre el metal; cuesta ~2× de CPU.
 - **Pi con la fuente oficial de 27 W**: con la powerbank se reiniciaba por bajo voltaje.
+
+## 2026-12-05 — ACS712 de la pinza: on/off por diferencia, sin mover cables
+
+- **El sensor es un on/off "¿agarró?", no un control de fuerza** (pedido del usuario: limón de utilería, agarre de
+  siempre `pz c` = 27°). Con limón el servo queda trabado (~4,5 A); sin limón ~0 A. Se descartó frenar y aflojar.
+- **Medir por diferencia** (I cerrada − I abierta justo antes de cerrar), umbrales > 2 A sí / < 1 A no: el ADC2 del
+  GPIO 15 se corre ~480 mV (≈ 11 A) según la línea DTR del CH340, y así el cero no importa.
+- **Queda en el GPIO 15** (el usuario no quiere recablear); el arreglo de fondo sería un pin ADC1 (GPIO 33, moviendo
+  el final de J2 al 5). VCC del sensor a 5 V (VIN), no al riel de 6 V (es ratiométrico).
+- **La integración va en `recolector_de_frutas`** (firmware del brazo y recolección): empezar por confirmar al cerrar
+  y reintentar si no agarró; después, detectar que el limón se suelta tras el tirón (la corriente cae de ~4,5 a ~0).

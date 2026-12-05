@@ -1657,3 +1657,5 @@ de `CLAUDE.md`, movido tal cual el 2026-10-22 (algunas cubren varios días).
 - **`g` on/off:** I abierta 200 ms → cierra a 27° (`pz c`) → +300 ms → I cerrada 200 ms → ΔI. **Sin limón
   `AGARRO NO` 0,01 A; con limón `AGARRO SI` 4,54 A.** CSV y PNG en `28-corriente-acs712/resultados/` (5/12).
 - La WROOM sigue con la 28; agente del brazo y vigilante detenidos en la Pi.
+- Commit `ca73926` (push). Recomendado seguir en una sesión de `recolector_de_frutas`: on/off en `pz c` del firmware
+  del brazo → `/brazo/respuesta`, reintento si no agarró y detección de limón suelto después del tirón (DECISIONES).
