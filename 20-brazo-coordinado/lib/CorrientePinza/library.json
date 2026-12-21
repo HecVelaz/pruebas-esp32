@@ -1,0 +1,6 @@
+{
+  "name": "CorrientePinza",
+  "version": "0.1.0",
+  "description": "Cero y conversión a amperes del ACS712 de la pinza, sin Arduino",
+  "platforms": "*"
+}

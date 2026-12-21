@@ -110,6 +110,8 @@ void servosActualizar() {
   }
 }
 
+bool pinzaSuelta() { return servos[0].s.suelto(); }
+
 void servosTexto(char *b, size_t cap) {
   snprintf(b, cap, "pz=%d;mn=%d", servos[0].s.suelto() ? -1 : (int)servos[0].s.actualUs(),
            servos[1].s.suelto() ? -1 : (int)servos[1].s.actualUs());

@@ -1661,3 +1661,12 @@ de `CLAUDE.md`, movido tal cual el 2026-10-22 (algunas cubren varios días).
   del brazo → `/brazo/respuesta`, reintento si no agarró y detección de limón suelto después del tirón (DECISIONES).
 - 19:52: WROOM restaurada con `respaldo_wroom_20261204.bin` (`write-flash 0x0`, 66 s a 230400, hash verificado);
   `vigilar_agentes.sh` relanzado y este relanzó el agente del brazo → sesión establecida.
+
+## 2026-12-21 — 20-brazo-coordinado: corriente de la pinza (ACS712) por micro-ROS
+
+- `lib/CorrientePinza` (cero y conversión, sin Arduino, 3 pruebas nativas) y `src/corriente.cpp` (tarea en el núcleo 0: 1 lectura
+  por ms del GPIO 15, media de 100 ms). Sale como `;ia=<A>` al final de `/brazo/estado`; falta mientras no hay cero.
+- Cero: una vez por arranque, con la pinza suelta 5 s y el agente conectado, y solo si cae en 1400–1950 mV (con DTR inactiva
+  lee ~2127 y se descarta). Con el agente micro-ROS andando el cero salió bien.
+- Compila sin warnings; `pio test -e native` 8/8. Flasheado con respaldo (230400 baudios; a 460800 la lectura se corrompe).
+  Pinza suelta: −0,02 a 0,02 A. Funciona en el robot (usuario); valores con limón sin anotar. No hay CSV de esta prueba.

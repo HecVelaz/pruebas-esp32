@@ -1,4 +1,4 @@
-# Estado de pruebas-esp32 (al 2026-12-05)
+# Estado de pruebas-esp32 (al 2026-12-21)
 
 Foto de hoy. Historia y CSV en `BITACORA.md`; lo que sigue en `PENDIENTES.md`; pines de la S3 en `PINES_S3.md`.
 
@@ -10,8 +10,9 @@ Foto de hoy. Historia y CSV en `BITACORA.md`; lo que sigue en `PENDIENTES.md`; p
 - **ADC2 / DTR:** con la línea DTR del CH340 inactiva (puerto cerrado, arranque) el GPIO 15 lee ~480 mV de más
   (≈ 11 A). Con el puerto abierto por `acs712.py` lee bien: mandar `c` después de abrir. `g` mide por diferencia y
   no depende del cero. El usuario no quiere mover cables (ADC1 quedaría como arreglo de fondo).
-- Falta: llevar el on/off a 20 (`pz c` → "agarró sí/no" por `/brazo/respuesta`).
-- **WROOM restaurada (5/12 19:52)** con el micro-ROS de 20 (`respaldo_wroom_20261204.bin`, `write-flash 0x0`, hash
+- **21/12: corriente integrada en 20** (`ia=<A>` en `/brazo/estado`, visible en la app; cero automático con la pinza suelta
+  5 s y el agente conectado). Falta el on/off "agarró sí/no".
+- WROOM restaurada (5/12 19:52; desde el 21/12 tiene el firmware nuevo de 20, ver "Brazo") con el micro-ROS de 20 (`respaldo_wroom_20261204.bin`, `write-flash 0x0`, hash
   verificado); vigilante y agente del brazo relanzados, sesión establecida. Para volver a usar la 28: detenerlos
   (si la Pi se reinicia, arrancan solos y toman `/dev/ttyUSB0`) y flashear su `firmware.bin` en 0x10000.
 
@@ -54,8 +55,8 @@ Foto de hoy. Historia y CSV en `BITACORA.md`; lo que sigue en `PENDIENTES.md`; p
 
 ## Brazo (`20-brazo-coordinado`, WROOM)
 
-- Último micro-ROS de 20 (TFmini-S 25/11, homing de J1 a 8 °/s 1/12, brazo con la pieza nueva 30/11) = el respaldo
-  `~/firmware/28-corriente-acs712/respaldo_wroom_20261204.bin`. Agente: `ros2 run micro_ros_agent micro_ros_agent
+- Micro-ROS de 20 con la corriente de la pinza (21/12): `~/arturito-build/20261221_corriente/firmware_ros_corriente.bin`
+  (el anterior, completo, en `respaldo_wroom_20261221_antes.bin`, al lado). Agente: `ros2 run micro_ros_agent micro_ros_agent
   serial --dev /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`; si no conecta, pulso en EN (RTS) **con los 12 V
   apagados**. Respuestas por `/brazo/respuesta`. Abrir el puerto serie puede reiniciar la WROOM.
 - Pose plegada: J3 se pliega a 63 en un tramo aparte (a 64 el cuatro barras empujaba a J2); J1 a 130 sin tocar el

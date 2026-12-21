@@ -106,6 +106,8 @@ void rosBegin() {
   enlace.begin(Serial, "brazo", N_HANDLES, crear, destruir);
 }
 
+bool rosConectado() { return enlace.conectado(); }
+
 void rosLoop() {
   enlace.loop();
   if (enlace.seCorto()) encolar("s");  // sin agente: las tres se sostienen donde están

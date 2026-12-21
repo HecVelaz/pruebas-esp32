@@ -4,5 +4,6 @@
 bool servosIniciar();
 bool servosComando(const char *linea);  // true si era "pz ..." o "mn ..."
 void servosActualizar();
+bool pinzaSuelta();  // sin pulsos
 #include <stddef.h>
 void servosTexto(char *b, size_t cap);   // "pz=<us>;mn=<us>" (-1 = suelto)                 // llamar seguido desde loop(): rampa y aviso de llegada

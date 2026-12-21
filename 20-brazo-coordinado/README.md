@@ -213,6 +213,12 @@ Línea de telemetría: `T,ms,etapa,` y por cada una `q,ref,duty,w,estado` (etapa
 | 2026-11-10 | `tAnticipo` de J2 0,01 s (`repetibilidad_20261110_153901`) | Peor (J2 0,16°, J3 0,09°): vuelve a 0,055 s |
 | 2026-11-10 | Borde de abajo (`limites_20261110_154123.csv`, `_155350.csv`) | A medias: J2 45 → J3 libre hasta su final de carrera; 60 → 10,4; 75 → 27,8 (sin saber si traba o arrastra). Se rompió el eje de J1 |
 
+## Corriente de la pinza (ACS712, 21/12/2026)
+
+GPIO 15, conexionado y ensayos en `28-corriente-acs712`. `/brazo/estado` termina en `;ia=<A>` (media de 100 ms). El cero se toma
+una vez por arranque con la pinza suelta 5 s y el agente conectado; hasta entonces `ia` no aparece. Solo informa: no corta el
+servo. Escala del módulo de 30 A (66 mV/A): **MEDIR** (confirmar en el chip).
+
 ## TFmini-S lateral izquierdo (25/11/2026)
 
 Cableado confirmado por el usuario: TX verde → GPIO 13, rojo → bornera 5 V, negro → GND;

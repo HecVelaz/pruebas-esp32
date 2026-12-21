@@ -1,4 +1,4 @@
-# Pendientes de pruebas-esp32 (al 2026-12-05)
+# Pendientes de pruebas-esp32 (al 2026-12-21)
 
 <!-- Movido desde CLAUDE.md (2026-10-22). Los bloques "Pendiente GPS", "Pendiente" de 08 y "Falta" se movieron
      tal cual; el resto se copió de los "Pendiente:" que siguen dentro de cada entrada de BITACORA.md. -->
@@ -7,7 +7,7 @@
 
 1. ~~Montar el ACS712 y ensayos quieto / vacío / limón~~ (5/12, hecho; on/off con `g` probado). Queda confirmar la
    variante en el chip (05B / 20A / 30A → `SENS_MV_POR_A`): para el on/off no cambia nada (ΔI 4,5 A vs 0).
-2. **Integrar el on/off en 20** (sesión en `recolector_de_frutas`, firmware del brazo): al final de `pz c`, ΔI = I(+300 ms, 200 ms) −
+2. ~~Leer la corriente en 20~~ (21/12, `ia` en `/brazo/estado`). **Falta el on/off** (sesión en `recolector_de_frutas`, firmware del brazo): al final de `pz c`, ΔI = I(+300 ms, 200 ms) −
    I(abierta, justo antes) → > 2 A agarró, < 1 A no; informar por `/brazo/respuesta` para que la recolección
    reintente. Medir por diferencia (ADC2 / DTR) y ver con qué DTR abre el puerto el agente micro-ROS.
    Después: estrategias de confirmación en la recolección / app (reintento ante NO, limón suelto tras el tirón,

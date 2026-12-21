@@ -41,3 +41,6 @@ constexpr int PIN_FC_J2 = 27;  // 2026-10-30: J2 y J3 cruzados respecto de v0.5 
 constexpr int PIN_FC_J3 = 33;  // 2026-10-30: era 27
 
 constexpr int PIN_LIDAR_RX = 13;
+
+// ACS712 en serie con el + del servo de apertura: OUT -> 10 k -> GPIO 15, 20 k a GND (sin el divisor, nunca). ADC2.
+constexpr int PIN_ACS712 = 15;

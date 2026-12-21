@@ -14,6 +14,7 @@
 #include "pins.h"
 #include "servos.h"
 #include "lidar.h"
+#include "corriente.h"
 #ifdef USAR_MICROROS
 #include "capa_ros.h"
 #endif
@@ -1364,13 +1365,16 @@ void encolar(const char *texto) {
   }
 }
 
-// Estado compacto para /brazo/estado: q=..;e=..;c=..;fc=..;pz/mn (estados como la telemetría: 0 suelta, 1 yendo,
+// Estado compacto para /brazo/estado: q=..;e=..;c=..;fc=..;pz/mn;ia (estados como la telemetría: 0 suelta, 1 yendo,
 // 2 llegó, 3 firme, 4 frenada, 5 mov, 6 homing)
 void textoEstado(char *b, size_t cap) {
   int n = snprintf(b, cap, "q=%.2f,%.2f,%.2f;e=%u,%u,%u;c=%d%d%d;fc=%d%d%d;", art[I1].q(), art[I2].q(), art[I3].q(),
                    estadoTele(art[I1]), estadoTele(art[I2]), estadoTele(art[I3]), cero[I1], cero[I2], cero[I3],
                    art[I1].fc(), art[I2].fc(), art[I3].fc());
   if (n > 0 && (size_t)n < cap) servosTexto(b + n, cap - n);
+  const float ia = corrienteAmperes();
+  const size_t usados = strlen(b);
+  if (!isnan(ia)) snprintf(b + usados, cap - usados, ";ia=%.2f", ia);
 }
 
 namespace {
@@ -1434,6 +1438,7 @@ void setup() {
   out->printf(". J1 0-%.0f° (0-%.0f° solo plegado: J2 %.0f-%.0f°, J3 desde %.0f°), J2 0-%.0f°, J3 0-%.1f°.\n",
               J1_MAX_NORMAL, CFG_J1.limPos, SOLTAR_Q2_MIN, SOLTAR_Q2_MAX, SOLTAR_Q3_MIN,
                 CFG_J2.limPos, CFG_J3.limPos);
+  corrienteBegin();
   if (!servosIniciar()) out->println("ERROR: no se pudo configurar el LEDC de la pinza o de la muñeca.");
   if (!hwOk) out->println("ERROR: no se pudo configurar algún PWM o encoder.");
   out->println("Las tres sueltas (EN en bajo) hasta \"h\", \"s\" o \"z\". Para el cero: \"h\".");
