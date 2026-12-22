@@ -12,7 +12,7 @@ posición respecto del árbol) y **cuántas paradas** hacen falta alrededor del 
 | Robot: tapa en T 40 × 23 cm adelante y 34 × 17 atrás, tapa a 23 cm del piso, J1 a 9 cm del borde de atrás y del izquierdo, hombro 16,5 cm sobre la tapa, mástil a la derecha y adelante | `recolector_de_frutas` (`arturito.urdf.xacro`, `docs/RESUMEN_PROYECTO.md`), `~/Imágenes/brazo/tapa.jpeg`, `medidas.jpeg`, `vista_lateral.jpeg` |
 | Cámara: dónde está y hacia dónde mira, zona con disparidad (u ≥ 280 px, 0,40–0,95 m), imagen de 640 × 480 | calibración cámara → brazo del 12/11 (`ajuste_camara.py`) y `calibracion_mastil/left.yaml` de la Pi |
 | Arbolito: 60 cm de alto, limones colgados en la superficie de la copa (cilindro) entre `--h-min` y 54 cm | usuario (13/11); el radio de la copa y el limón más bajo son **supuestos** (`--radio-copa 200`, `--h-min 300`): medirlos |
-| Alturas: el modelo de la punta sube y baja menos que el brazo real; la altura del piso se pasa a la z del modelo con la recta de las mediciones con cinta del 12/11 (piso ≈ 256 + 1,43·z mm) | `notas/BITACORA.md` (12/11, calibración cámara → brazo) |
+| Alturas: el modelo de la punta sube y baja menos que el brazo real; la altura del piso se pasa a la z del modelo con la recta de las mediciones con cinta del 12/11 (piso ≈ 256 + 1,43·z mm) | `notas/bitacora/2026-11.md` (12/11, calibración cámara → brazo) |
 
 Un limón cuenta como **agarrable** si el planificador llega, la cámara lo ve en la zona con disparidad, y está del lado
 de la copa que mira al robot (la pinza entra en recta desde J1 y no puede atravesar el árbol).

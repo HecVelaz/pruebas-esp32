@@ -1,6 +1,6 @@
 # Estado de pruebas-esp32 (al 2026-12-21)
 
-Foto de hoy. Historia y CSV en `BITACORA.md`; lo que sigue en `PENDIENTES.md`; pines de la S3 en `PINES_S3.md`.
+Foto de hoy. Historia y CSV en `BITACORA.md` (mes en curso) y `bitacora/` (meses anteriores); lo que sigue en `PENDIENTES.md`; pines de la S3 en `PINES_S3.md`.
 
 ## Prueba en curso: `28-corriente-acs712` (4–5/12)
 

@@ -161,7 +161,7 @@ calibración de navegación (`27`); base en ROS con IMU y odometría medida; `ir
      antebrazo). Camino recomendado: **calibrar directamente con las cámaras estéreo del robot** (marca amarilla en la
      pinza, muchas poses con q3 − q2 ≥ −25°, llegando siempre desde abajo) y **corregir el final del agarre con la
      visión**; alternativa: más poses con la cámara de perfil (2 videos cortos de ~12) para una tabla de ~5 mm. Con el
-     modelo: comando `mx x y z` (punta en mm, en recta) sobre el `mv`. Lo medido: `notas/BITACORA.md` del 05/11
+     modelo: comando `mx x y z` (punta en mm, en recta) sobre el `mv`. Lo medido: `notas/bitacora/2026-11.md` del 05/11
      (J2 × 1,170, brazo y manivela lineales en q2/q3, pinza a (179, 29) mm de la muñeca). Decidir si la escala de J2
      (≈ 105,6 cuentas/°) se cambia en el firmware o solo en la cinemática.
   0b. ~~Franja: borde de abajo a −25°~~ (05/11, hecho: `Q2_MENOS_Q3_DESTINO` para los destinos; el camino y el

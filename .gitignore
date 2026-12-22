@@ -18,8 +18,9 @@ managed_components/
 .env
 *.log
 
-# Configuración local de Claude Code
-.claude/
+# Configuración local de Claude Code (las reglas por carpeta sí se versionan)
+.claude/*
+!.claude/rules/
 
 # Graphify (grafo de conocimiento generado)
 graphify-out/

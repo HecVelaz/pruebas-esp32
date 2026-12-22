@@ -19,7 +19,7 @@ bloqueante a 100 Hz**. `19` queda como banco de pruebas de una articulación por
   30,4 → 32,4 · 45,2 → 51,9 · 60,1 → 70,8 · 74,6 → 83,3 · 79,8 → 88,1); borde de abajo, las rectas `q2 − 49`
   (camino) / `q2 − 25` (destinos) **y** la tabla `FRANJA_ABAJO` (50 → 1,0 · 55,1 → 22,5 · 60,9 → 40,3 · 65,2 → 44,2 ·
   70,0 → 45,2 · 74,7 → 47,8 · 80,0 → 57,5). Mediciones en `resultados/limites_20261110_214813.csv`, `_222525` y
-  `_224610`; el detalle, en `notas/BITACORA.md`. Homing: termina en J1 3°, J2 6°, J3 3° (se leen 2,8 / 6,0 / 3,2);
+  `_224610`; el detalle, en `notas/bitacora/2026-11.md`. Homing: termina en J1 3°, J2 6°, J3 3° (se leen 2,8 / 6,0 / 3,2);
   J3 espera en su flanco hasta que J2 pasa 5° subiendo; con cero, J2 busca a 5 °/s hasta 4° del cero anterior.
   Reposo de los scripts: `mv 3 17 4`. `fr 0` / `fr 1` apaga / prende la franja para medirla
   (`joystick.py --sin-franja`). Lo que sigue en este punto es la historia con los engranajes simples.

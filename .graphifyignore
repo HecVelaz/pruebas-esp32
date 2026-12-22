@@ -1,2 +1,5 @@
 # Graficas de resultados: no aportan al grafo de conocimiento
 **/resultados/*.png
+# Notas y documentos: se leen con grep; en el grafo cuestan muchos tokens (armar con --code-only)
+notas/
+*.md
