@@ -1,19 +1,19 @@
 # Pendientes de pruebas-esp32 (al 2026-12-21)
 
+Solo lo vigente. Lo ya hecho se movió tal cual a `notas/PENDIENTES_HISTORIAL.md` (2026-12-22).
+
 <!-- Movido desde CLAUDE.md (2026-10-22). Los bloques "Pendiente GPS", "Pendiente" de 08 y "Falta" se movieron
      tal cual; el resto se copió de los "Pendiente:" que siguen dentro de cada entrada de BITACORA.md. -->
 
 ## Lo inmediato — `28-corriente-acs712`
 
-1. ~~Montar el ACS712 y ensayos quieto / vacío / limón~~ (5/12, hecho; on/off con `g` probado). Queda confirmar la
-   variante en el chip (05B / 20A / 30A → `SENS_MV_POR_A`): para el on/off no cambia nada (ΔI 4,5 A vs 0).
-2. ~~Leer la corriente en 20~~ (21/12, `ia` en `/brazo/estado`). **Falta el on/off** (sesión en `recolector_de_frutas`, firmware del brazo): al final de `pz c`, ΔI = I(+300 ms, 200 ms) −
+1. Confirmar la variante del ACS712 en el chip (05B / 20A / 30A → `SENS_MV_POR_A`): para el on/off no cambia nada (ΔI 4,5 A vs 0).
+2. **Falta el on/off** (sesión en `recolector_de_frutas`, firmware del brazo): al final de `pz c`, ΔI = I(+300 ms, 200 ms) −
    I(abierta, justo antes) → > 2 A agarró, < 1 A no; informar por `/brazo/respuesta` para que la recolección
    reintente. Medir por diferencia (ADC2 / DTR) y ver con qué DTR abre el puerto el agente micro-ROS.
    Después: estrategias de confirmación en la recolección / app (reintento ante NO, limón suelto tras el tirón,
    caída durante el viaje a la canasta; opcional, la cámara).
-3. ~~Restaurar la WROOM~~ (5/12, hecho: micro-ROS de 20, vigilante y agente del brazo andando).
-4. Decidir si importa que con el limón el servo quede trabado a ~4,5 A mientras lo lleva a la canasta (se calienta).
+3. Decidir si importa que con el limón el servo quede trabado a ~4,5 A mientras lo lleva a la canasta (se calienta).
 
 ## Recolección desde la app (lista del 21/11: revisar con el usuario qué sigue vigente)
 
@@ -41,27 +41,13 @@
    `27-aruco-arbol/banderin.json`; `ir_a_parada.py --arbol D F`, `--buscar`, `cosechar` en la parada.
 9. **Recolección completa con `recolectar.py`** (`--banderin` / `--buscar`, `--limones 3`, RODEAR `--paradas 4`;
    calibrar la odometría si la parada 2+ queda mal). Necesita el firmware serie (punto 4).
-10. Cortes del USB de la S3 (cables). ~~La Pi se reiniciaba~~ (21/11: era bajo voltaje con la powerbank; con la fuente
-    oficial `throttled=0x0`; afuera hace falta una powerbank que dé 5 V / 5 A).
+10. Cortes del USB de la S3 (cables).
 11. Brazo: J3 propio 125° PROVISORIO; J3 dura cerca de 80° ("sin cuentas"); J2 a veces "no quedan firmes" en el reposo;
     correa de J1 (se salió el 19/11); llevar a `recolector_de_frutas/firmware/brazo` la pose plegada, `mvp`, la pinza
     RDS3218 y las velocidades.
 12. Hotspot: IP fija de la Pi o teleop al encender; país del wifi para 2,4 GHz.
 13. `recolector_de_frutas`: commitear `docs/resumen_pruebas_20261119.pdf` + `INDICE.md` (¿repo público?); resultados
     de 15/16 sin anotar.
-
-Hecho el 20–21/11: app Arturito de Mathias en `recolector_de_frutas/app` (compila en la notebook, tablet por USB);
-WROOM con el micro-ROS actual del 20; visión v4 (sin el falso limón del metal); vistas Izquierdo/Central/Derecho;
-homing de un botón; cero relativo al limón; recolección de un limón y vuelta al cero desde la app; 1 de 2 con dos
-limones; Pi con la fuente oficial.
-
-Hecho el 19/11 (tarde): tirón hacia arriba con la rama; J2 a 5 °/s en el homing (~22 → 20,5 s); `cosechar` con
-todos los limones a la vista (`/limon/todos`).
-
-Hecho el 18/11: cosecha con la visión (agarrar → desprender → canasta, `cosechar N`, ajuste fino); cámara derecha
-(cinta al revés); HC-SR04 derecho cambiado; seguridad de la base con motores (frente, bumpers, seta, vuelco, también a
-0,20 m/s); recuperación de la IMU en placa (commit `cc96d1f`); **canasta sobre la tapa y `soltar`** (12,5–14 s, 28–30
-s ida y vuelta); pinza con el servo RDS3218 (abierta 500, cerrada 1200); RODEAR programado.
 
 ## Recolección autónoma
 
@@ -70,30 +56,22 @@ s ida y vuelta); pinza con el servo RDS3218 (abierta 500, cerrada 1200); RODEAR 
 2. **RODEAR**: pegar las marcas ID 1–3 en las otras caras de la maceta (antihorario, centro a ~20–30 cm del piso,
    cartón plano, a 16–17 cm del tronco), y después de agarrar en una parada ir a la siguiente (arco de 90° alrededor
    del árbol con el árbol a la izquierda; corregir con la marca de esa cara). Varios limones por parada.
-3. ~~Soltar el limón~~ (18/11: canasta sobre la tapa, `punta.soltar`, lo hace `recolectar.py` después de agarrar).
-4. ~~Seguridad de la base andando~~ (18/11, OK; los cortes del USB pasaron a "Lo inmediato"). Si se esquiva al
-   buscar: que los HC-SR04 de las esquinas también frenen o corten el giro (hoy solo publican).
-5. **Al robot (ROS):** la misión de `recolector_de_frutas` con lo de hoy (marca → parada → agarrar → rodear), primero en
+3. Si se esquiva al buscar: que los HC-SR04 de las esquinas también frenen o corten el giro (hoy solo publican).
+4. **Al robot (ROS):** la misión de `recolector_de_frutas` con lo de hoy (marca → parada → agarrar → rodear), primero en
    Gazebo; que mande comandos de texto por `/brazo/comando` al firmware 20 (`brazo_ik` publica `/brazo/joint_cmd`,
-   que el 20 no entiende); ~~WROOM al env `ros`~~ (21/11, el actual). Pasar `movimiento.py` / el giróscopo
+   que el 20 no entiende). Pasar `movimiento.py` / el giróscopo
    para los giros (o `robot_localization` con `/odom` + IMU, y el GPS para la rúbrica).
-6. **Precisión del brazo:** recalibrar el modelo de la punta en z (el brazo sube/baja ~1,26–1,43 × lo calculado); así
+5. **Precisión del brazo:** recalibrar el modelo de la punta en z (el brazo sube/baja ~1,26–1,43 × lo calculado); así
    una sola calibración de la cámara serviría para agarre y navegación.
-7. GPS para la rúbrica: script de arranque del driver (remapeo a `/gps/fix`), fix afuera, registro del recorrido.
-8. Visión: el nodo de disparidad (segfault del 12/11 con dos copias de `start_limon.sh`); ~~detector v3 en cifras~~
-   (21/11: v4 contra v3 en la bitácora).
-
-Hecho el 13/11 (detalle en la bitácora): `agarrar`; simulación de la estación (`26`); GPS en la Pi; marcas ArUco y
-calibración de navegación (`27`); base en ROS con IMU y odometría medida; `ir_a_parada.py`; **`recolectar.py`**.
+6. GPS para la rúbrica: script de arranque del driver (remapeo a `/gps/fix`), fix afuera, registro del recorrido.
+7. Visión: el nodo de disparidad (segfault del 12/11 con dos copias de `start_limon.sh`).
 
 ## Teleop (25) y base (lo próximo)
 
-1. ~~Encoder de la rueda izquierda~~ (11/11: tierra suelta; 13/11: los dos encoders cuentan igual).
-2. ~~S3 con el `ros` completo~~ (13/11) y ~~pruebas de seguridad con los motores~~ (18/11).
-3. **Probar el reinicio automático de la S3** en `lanzar.sh` (esptool + watchdog, `~/logs/reset_s3.log`; flashear con
+1. **Probar el reinicio automático de la S3** en `lanzar.sh` (esptool + watchdog, `~/logs/reset_s3.log`; flashear con
    `--after watchdog-reset`): ¿ya no hace falta el RST a mano? Además, por qué la S3 no arrancaba y los cortes del enlace (USB) y el reinicio
    de la Pi (¿alimentación al encender los 12 V o arrancar los motores?).
-4. En la página: botones de `tarea` / punta (cinemática) si hacen falta; la seta de verdad (GPIO 47).
+2. En la página: botones de `tarea` / punta (cinemática) si hacen falta; la seta de verdad (GPIO 47).
 
 ## Base (S3)
 
@@ -120,8 +98,6 @@ calibración de navegación (`27`); base en ROS con IMU y odometría medida; `ir
 
 ## Brazo (20, lo próximo)
 
-- ~~Eje de J1~~ (10/11 noche: reemplazado, cero, recorrido y repetibilidad bien). ~~Borde de abajo de la franja~~ y
-  ~~borde de arriba re-medido~~ (10/11 noche, tablas en `config.h`, probadas en placa).
 - **En orden:**
   a-1. **Tiempo de la tarea:** correr `trayectoria.py h "vel 0.75 2 0.5" "mv 3 10 5" "mv 3 59.75 65.26" "mv 12.34
      59.75 65.26"` y ver por qué "ir frente a A" tarda 30 s (esperable ~16; sospecha: J3 o J1 sin quedar firmes).
@@ -137,7 +113,6 @@ calibración de navegación (`27`); base en ROS con IMU y odometría medida; `ir
      a 31). Propuesta: boca en voladizo adelante a la derecha (~(100, 430, 120)), rampa hacia atrás a un depósito sobre
      la tapa, nada bajo el nivel de la tapa (HC-SR04 y bumpers). Falta del usuario: altura y salida de los bumpers,
      posición de los HC-SR04, espacio sobre la tapa. Después, obstáculo en `cinematica.py` y prueba con `punta.py`.
-  a1. ~~Muñeca ~5 cm afuera~~ (11/11: era el modelo del 05/11; recalibrado con video).
   a2. **Escala de J1:** confirmada con cinta (11/11, 0°/45°/90°): 90° reales por 83,3 del encoder (en `cinematica.py`).
      Contar los dientes de la polea grande (~78 esperado) y decidir si se cambia la escala en el firmware (y entonces
      revisar límites de J1, franja de J1 y `CAJA_J1_MIN`, que hoy están en grados del encoder).
@@ -147,15 +122,14 @@ calibración de navegación (`27`); base en ROS con IMU y odometría medida; `ir
      0,13 / 0,20 / 0,06° (con J3 70).
   c. **J2 es la peor (RP 0,20°):** ganancias, despegue y feedforward de J2 para los doble helicoidales (tarda ~0,4 s
      en despegar, se atrasa ~2°).
-  d. ~~Recalibrar la cinemática de la punta con video~~ (11/11: 19 poses, 10 mm de media). Con el modelo nuevo se
+  d. Con el modelo nuevo se
      puede pasar la regla de la caja del firmware a una con el modelo (opcional).
   e. Opcional: el borde de arriba entre 0 y 21° es "hasta donde se llegó sin nada" (L), no el borde real; el de abajo
      en J2 = 50–55 es inconsistente (55: A en 22,5 una vez, 19,8 sin nada otra). Re-medir solo si hace falta lugar.
   f. Pasar franja (las dos tablas), caja, homing (3 / 6 / 3, J3 espera a J2 > 5°, J2 rápida con cero) y reposo nuevos a
      `recolector_de_frutas/firmware/brazo` y volver a flashearlo en la WROOM.
 - **`20-brazo-coordinado`, lo anterior (revisar qué sigue valiendo con los engranajes nuevos):**
-  0. ~~Verificar `tools/cinematica.py` con cinta~~ (05/11, hecho: ±1 cm salvo la pose estirada (600, 150), 2 cm
-     afuera; hombro 175 mm, corregido a 165 el 10/11). `mx` hecho en Python: `tools/punta.py` (`p x y z`, esquiva la caja). Falta, si hace
+  0. Falta, si hace
      falta: la punta en recta (hoy va en recta en ángulos) y llevarlo al puente de la Pi.
   0a. **Cinemática de la punta, precisión.** Sin cambios mecánicos (decisión del usuario; J3 con ~25–30° de juego en el
      antebrazo). Camino recomendado: **calibrar directamente con las cámaras estéreo del robot** (marca amarilla en la
@@ -164,22 +138,16 @@ calibración de navegación (`27`); base en ROS con IMU y odometría medida; `ir
      modelo: comando `mx x y z` (punta en mm, en recta) sobre el `mv`. Lo medido: `notas/bitacora/2026-11.md` del 05/11
      (J2 × 1,170, brazo y manivela lineales en q2/q3, pinza a (179, 29) mm de la muñeca). Decidir si la escala de J2
      (≈ 105,6 cuentas/°) se cambia en el firmware o solo en la cinemática.
-  0b. ~~Franja: borde de abajo a −25°~~ (05/11, hecho: `Q2_MENOS_Q3_DESTINO` para los destinos; el camino y el
-     freno siguen en −49°). Las listas de repetibilidad y la fija siguen adentro.
   0c. **Agarre con el juego:** diseñar la aproximación y la tracción para no empujar el antebrazo hacia arriba
      (horizontal y tirar hacia atrás o abajo).
-  1. ~~J3 en las poses bajas~~ (05/11, hecho: cruzaba a ~3 °/s y seguía 0,13°; `tAnticipo` J3 0,045 s, (30, 20)
-     en 20,13 → 20,00 ± 0,03). Sin lubricante (en seco): si algún día se lubrica, repetir la repetibilidad y revisar
+  1. Sin lubricante (en seco): si algún día se lubrica, repetir la repetibilidad y revisar
      `tAnticipo` (J1 0,03 s, J2 0,055 s, J3 0,045 s).
-  2. ~~Repetibilidad de 30 ciclos~~ (05/11, hecho: `repetibilidad_20261105_201209`, RP 0,18 · 0,05 · 0,12°, ±0,2° el
-     97 %). Opcional: el error fijo de J1 en 40/60° y de J2 en 20/30° (~0,14°, cortas).
+  2. Opcional: el error fijo de J1 en 40/60° y de J2 en 20/30° (~0,14°, cortas).
   3. **J2 más allá de 80°** (límite 83°), solo si hace falta alcance: cerca de 90° se pasa ~0,7° y no puede volver.
      Opción: aceptar sobrepasos < 1° de J2 ahí. J3 cerca de la traba (en (100, 97) quedó 0,18° corta): dejar aire.
   4. **Borde de la franja entre 30 y 45° de J2:** sin punto medido (recta supuesta); medir uno en ~37° con
      `17 -e explorar` si se traba ahí.
   5. La franja vieja sigue en el modo normal de `17` (lazo abierto) y en `19`: pasarles la tabla si se usan.
-  6. ~~Joystick con `joystick.py --placa 20`~~ (10/11, usado para medir la franja).
-  7. ~~Lista fija con el firmware final~~ (10/11: `h "mv 20 20 6" "mv 40 30 14" "mv 3 20 5"`, sin cortes).
   8. **Fase 6, en la punta:** ver el punto 0 (la repetibilidad en mm sale del mismo modelo).
   9. Opcional, si J2/J3 vuelven a pasarse (una vez en cinco capturas, J2 0,5° y 13,8 s hasta firme): `VEL_APROX` de
      J2/J3 2 → 3 °/s o dither. Más velocidad (`MV_FACTOR_VEL`): solo al final, con video.
