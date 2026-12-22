@@ -1670,3 +1670,7 @@ de `CLAUDE.md`, movido tal cual el 2026-10-22 (algunas cubren varios días).
   lee ~2127 y se descarta). Con el agente micro-ROS andando el cero salió bien.
 - Compila sin warnings; `pio test -e native` 8/8. Flasheado con respaldo (230400 baudios; a 460800 la lectura se corrompe).
   Pinza suelta: −0,02 a 0,02 A. Funciona en el robot (usuario); valores con limón sin anotar. No hay CSV de esta prueba.
+
+## 2026-12-21 (noche): `29-ruedas-s3`
+- Prueba simple de la tracción sin ROS. Sirvió para ver que la falla no era del firmware: nodo flojo de los EN de los IBT-2
+  (GPIO 38). Detalle en la bitácora de `recolector_de_frutas`. La S3 volvió a `base_ros_20261121_sin_r`.
