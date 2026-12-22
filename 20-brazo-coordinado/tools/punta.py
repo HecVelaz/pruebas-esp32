@@ -268,7 +268,7 @@ def planear_salida_max(s, dz=0.0, d_max=400.0, paso=10.0):
         if plan:
             return plan, [f"retrocede {d:.0f} mm (lo máximo en horizontal con J1 quieta)"]
         d -= paso
-    return None, ["no puede retroceder ni 1 cm en horizontal desde acá: probar \"mv 3 17 4\" mirando la pinza"]
+    return None, ["no puede retroceder ni 1 cm en horizontal desde acá: probar \"mv 3 5.7 63.4\" mirando la pinza"]
 
 
 def imprimir_plan(plan, msgs):
@@ -436,7 +436,7 @@ def ejecutar(placa, plan, timeout, reintentos=2, de_paso=False, ultimo_de_paso=F
 TAREA_A = (-550.0, 100.0, 100.0)
 PINZA_AGARRE_US = 1200   # = pz c (RDS3218, 18/11; con el MG996R 1250). 11/11: con 1250 una vez a J2 no le alcanzó para salir (con 1150 sí, pero agarra flojo)
 TAREA_B = (-450.0, 350.0, 100.0)
-REPOSO = (3.0, 17.0, 4.0)
+REPOSO = (3.0, 5.7, 63.4)   # 22/12, paralelogramo: antebrazo plegado (usuario), donde termina el homing
 # Soltar el limón en la canasta sobre la tapa (2026-11-18, con el joystick: Imágenes/brazo/Pos_canasta.jpeg). Pose
 # plegada del firmware (config.h SOLTAR_*: J1 > 115 solo con J2 42-51 y J3 >= 78). Camino desde el reposo: J1 al
 # frente (no plegar del lado del árbol), J2/J3 a una pose intermedia dentro de la franja, plegar J3 y girar J1 hasta
@@ -446,12 +446,17 @@ REPOSO = (3.0, 17.0, 4.0)
 # 1/12, usuario: J3 plegada a 63 (antes 64). Plegando 50 -> 64 con J2 en 46,7 el cuatro barras empujaba a J2 y el
 # firmware la cortaba ("se mueve al revés"): 2 de 4 agarres en Rodear árbol. 63 sigue siendo plegado para el firmware
 # (SOLTAR_Q3_MIN 62) y para el puente (FOLDED_Q3_MIN 62,3); ese tramo, además, más lento (VEL_TRAMO["plegar"])
-PLEGADO_Q3 = 63.0
-CANASTA = (130.0, 46.7, PLEGADO_Q3)   # 30/11 pieza nueva: J3 80 -> 64 (se traba en 66,2); 1/12: 63
+# 22/12, paralelogramo 350/95 y cero de J2 corrido ~25°: canasta (105,6; 8; 84), elegida por el usuario con el
+# joystick. Más tarde, con la app: J1 a 125,6 (salió bien). Pedido: 155, del otro lado del mástil (usuario: 30-40° más libres;
+# el modelo da ~2,5 cm de aire al mástil al pasar por 135-139: MEDIR antes). J1 > 108 solo plegado: J2 4-12
+# y J3 >= 80 (config.h SOLTAR_*)
+PLEGADO_Q2, PLEGADO_Q3 = 8.0, 84.0
+CANASTA = (125.6, PLEGADO_Q2, PLEGADO_Q3)
+EN_CANASTA_Q1 = 101.0   # J1 más allá de esto = el brazo está en la canasta
 # 18/11: con 4 "mv" (esperando firmes en cada uno) soltar tardaba ~30 s y la vuelta otro tanto. Ahora J1 gira al frente
 # mientras suben J2/J3 (J1 100 < 115: no hace falta plegado) y los intermedios van "de paso" (mvp)
 # Segunda versión: J3 ya sube a 50 mientras gira J1 (sigue dentro de la franja) y la canasta también de paso
-CAMINO_CANASTA = [(100.0, 46.7, 50.0), (100.0, 46.7, PLEGADO_Q3), CANASTA]
+CAMINO_CANASTA = [(95.0, PLEGADO_Q2, 70.0), (95.0, PLEGADO_Q2, PLEGADO_Q3), CANASTA]
 
 
 def tramos_canasta(camino):
@@ -855,7 +860,8 @@ def _planear_agarre(s, limon, a_canasta, abajo):
         # 26/11 (pedido del usuario: una rama trabó la pinza al girar J1 y saltó la correa): primero plegar sin girar
         # (la punta de ~45 a ~25 cm de J1) y recién ahí girar J1 a la canasta. Si no entra, el camino de antes
         plegar = [(sa[-1][0],) + tuple(CAMINO_CANASTA[0][1:]), (sa[-1][0],) + tuple(CANASTA[1:]), CANASTA]
-        if sa[-1][1] < 63.0 and not (con_zona(revisar_camino, sa[-1], plegar[0]) +
+        # 22/12: la regla de la caja empieza en J2 36 (cero nuevo) y solo con J1 >= 53,5
+        if (sa[-1][1] < 35.0 or sa[-1][0] < 53.0) and not (con_zona(revisar_camino, sa[-1], plegar[0]) +
                                      con_zona(revisar_camino, plegar[0], plegar[1]) +
                                      con_zona(revisar_camino, plegar[1], (k.Q1_LIM[1],) + CANASTA[1:])):
             return comun + tramos_canasta(plegar) + [("servo", "pz a")], m_ent + m_ret
@@ -863,7 +869,7 @@ def _planear_agarre(s, limon, a_canasta, abajo):
         m_c = con_zona(revisar_camino, sa[-1], camino[0]) + con_zona(revisar_camino, camino[0], camino[1])
         # El firmware (caja, J1 >= 53,5) limita J3 con J2 >= 64 y el modelo no lo sabe: 18/11 rechazó "a la canasta"
         # desde (37; 66,5; 73). Con J2 alta, también subir primero
-        if sa[-1][1] >= 63.0:
+        if sa[-1][1] >= 35.0:
             m_c = m_c or ["J2 alta (regla de la caja del firmware)"]
         if m_c:   # limón bajo: el giro de J1 barre la tapa -> primero subir J2/J3 sin girar, después girar
             sube = (sa[-1][0],) + tuple(CAMINO_CANASTA[0][1:])
@@ -1203,7 +1209,7 @@ def recuperar_a_canasta(placa, timeout):
     s = placa.angulos()
     if s is None:
         return False
-    if s[0] > k.Q1_LIM[1]:    # ya en la zona de la canasta
+    if s[0] > EN_CANASTA_Q1:    # ya en la zona de la canasta
         camino = [CANASTA]
     else:
         sube = (s[0],) + tuple(CAMINO_CANASTA[0][1:])
@@ -1224,11 +1230,9 @@ def recuperar_a_canasta(placa, timeout):
 # Cosechar varios (18/11): medir uno, agarrarlo y llevarlo a la canasta, y medir el siguiente desde ahí (en la canasta
 # el brazo está fuera de la vista de la cámara): el árbol se mueve al arrancar cada limón, así que se mide de nuevo.
 # Desde la canasta (J1 130, fuera del modelo) primero vuelve de paso a DESPLEGAR (J1 100, todavía plegado)
-DESPLEGAR = (100.0, 46.7, PLEGADO_Q3)   # 30/11: J3 80 -> 64, como CANASTA; 1/12: 63
+DESPLEGAR = CAMINO_CANASTA[1]   # 22/12: J1 95, plegado como la canasta
 VERIFICAR_MM = 60.0   # si al medir de nuevo hay un limón a menos de esto del anterior, no se agarró
 MAX_INTENTOS = 2      # por limón
-SOLTAR_Q2_MIN_PY = 42.0
-SOLTAR_Q3_MIN_PY = 62.0   # 30/11: como SOLTAR_Q3_MIN de config.h (antes 78)
 
 
 def cosechar(placa, vision, tf, n, seg, timeout, confirmar=True):
@@ -1279,7 +1283,7 @@ def cosechar(placa, vision, tf, n, seg, timeout, confirmar=True):
             if s is None:
                 break
             pre = []
-            if s[0] > k.Q1_LIM[1]:      # en la canasta: primero de paso a DESPLEGAR
+            if s[0] > EN_CANASTA_Q1:      # en la canasta: primero de paso a DESPLEGAR
                 pre, s = [("desplegar", [DESPLEGAR])], DESPLEGAR
             pasos = None
             for i, limon in enumerate(candidatos, 1):
@@ -1302,7 +1306,7 @@ def cosechar(placa, vision, tf, n, seg, timeout, confirmar=True):
             pendiente = limon   # se confirma al medir de nuevo (con el brazo en la canasta, fuera de la vista)
         print("== al reposo")
         s = placa.angulos()
-        camino = ([DESPLEGAR, (100.0, 46.7, 50.0)] if s and s[1] >= SOLTAR_Q2_MIN_PY and s[2] >= SOLTAR_Q3_MIN_PY else []) + [REPOSO]
+        camino = ([DESPLEGAR, CAMINO_CANASTA[0]] if s and s[0] > EN_CANASTA_Q1 else []) + [REPOSO]
         ejecutar(placa, camino, timeout, de_paso=True)
     except KeyboardInterrupt:
         placa.mandar("s")

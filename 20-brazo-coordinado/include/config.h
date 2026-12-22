@@ -31,9 +31,9 @@ struct PuntoFranjaAbajo {
   float q2, q3Min;
 };
 constexpr PuntoFranjaAbajo FRANJA_ABAJO[] = {
-    // 30/11 pieza nueva (resultados/limites_20261130_183011.csv): J3 baja ~17-20° más que antes. 56,1 -> 18,0 A ·
-    // 61,5 -> 21,1 L · 70,5 -> 28,35 A · 75,6 -> 34,5 A. En 80 no se midió (el usuario no quiso forzar): el valor viejo
-    {50.0f, 1.0f}, {56.1f, 18.0f}, {61.5f, 21.1f}, {70.5f, 28.35f}, {75.6f, 34.5f}, {80.0f, 57.5f},
+    // 22/12 paralelogramo: NO es un tope mecánico. J3 mínimo para que la pinza no pase de 700 mm desde J1 (usuario: no
+    // estirar más que en (46,6; 49,7), 692 mm). Calculado: brazo = 80 - q2, antebrazo = 3 - q3 (cinta a ojo: MEDIR)
+    {24.00f, 0.0f}, {25.00f, 11.2f}, {26.00f, 16.0f}, {28.00f, 22.1f}, {30.00f, 26.7f}, {32.00f, 30.4f}, {35.00f, 35.1f}, {38.00f, 39.0f}, {42.00f, 43.5f}, {46.00f, 47.2f}, {50.00f, 50.4f},
 };
 // Borde de arriba (el codo estira): no es una recta, una tabla (q2, q3 máximo) interpolada; fuera de la tabla, el
 // valor del extremo. Con J2 en 0-30° J3 empezaba a ARRASTRAR a J2 (A: no es una traba, J2 se sostiene con su lazo):
@@ -56,10 +56,9 @@ struct PuntoFranja {
 // 74,6 -> 85,3 · 79,8 -> 90,1 (como con los engranajes viejos: es la traba del cuatro barras), cargados con medido - 2°
 // como antes. Los de la tarde (60,2 -> 52,0 · 74,6 -> 75,1 · 80,1 -> 83,4) quedan descartados
 constexpr PuntoFranja FRANJA_ARRIBA[] = {
-    {0.0f, 0.5f},   {3.4f, 1.05f},  {5.8f, 8.1f},   {10.6f, 10.3f}, {15.1f, 15.4f}, {21.0f, 20.3f},
-    // 30/11 pieza nueva (limites_20261130_183011.csv): se pliega 7-10° más. 55,0 -> 71,7 A · 62,0 -> 79,4 A ·
-    // 70,3 -> 89,5 A · 79,6 -> 88,4 L (sin margen, como los A de antes). Antes: 60,1 -> 70,8 · 74,6 -> 83,3 · 79,8 -> 88,1
-    {30.4f, 32.4f}, {45.2f, 51.9f}, {55.0f, 71.7f}, {62.0f, 79.4f}, {70.3f, 89.5f}, {79.6f, 88.4f},
+    // 22/12 paralelogramo 350/95 y cero de J2 corrido ~25°: medido con el joystick (limites_20261222_153132.csv), todos
+    // L (paró el usuario, a 19-31° de alinear la manivela con el brazo: ahí se daría vuelta). (0, 77) extrapolado
+    {0.00f, 77.0f}, {4.95f, 81.2f}, {7.40f, 86.4f}, {10.30f, 87.0f}, {22.20f, 106.1f}, {28.30f, 110.7f}, {37.75f, 115.3f}, {46.60f, 118.6f},
 };
 // ---------- Caja (2026-11-10 noche): con J1 sobre la caja, J3 máximo según J2 para que la muñeca no baje a la tapa.
 // Calculado con tools/cinematica.py (modelo del 05/11, hombro a 165 mm, J1 real = (J1 - 2,8) * 90 / 83,3): la muñeca
@@ -73,9 +72,8 @@ constexpr PuntoFranja FRANJA_ARRIBA[] = {
 // regla de altura. 55,6 - 2° de margen
 constexpr float CAJA_J1_MIN = 53.5f;
 constexpr PuntoFranja CAJA_ARRIBA[] = {
-    {64.0f, 73.2f}, {65.0f, 70.7f}, {66.0f, 68.2f}, {67.0f, 66.5f}, {68.0f, 65.0f}, {69.0f, 65.0f}, {70.0f, 66.2f},
-    {71.0f, 66.7f}, {72.0f, 67.7f}, {73.0f, 68.5f}, {74.0f, 69.5f}, {75.0f, 70.0f}, {76.0f, 71.0f}, {77.0f, 71.7f},
-    {78.0f, 72.7f}, {79.0f, 73.2f}, {80.0f, 74.2f}, {81.0f, 74.7f}, {82.0f, 75.7f}, {83.0f, 76.2f},
+    // 22/12 paralelogramo: calculado, muñeca a >= 80 mm de la tapa (calibrado a ojo: MEDIR). Con J2 menor no limita
+    {36.00f, 91.2f}, {37.00f, 83.4f}, {38.00f, 79.5f}, {39.00f, 76.4f}, {40.00f, 73.8f}, {41.00f, 71.4f}, {42.00f, 69.3f}, {43.00f, 67.3f}, {44.00f, 65.4f}, {45.00f, 63.5f}, {46.00f, 61.8f}, {47.00f, 60.1f}, {48.00f, 58.5f}, {49.00f, 56.9f}, {50.00f, 55.4f},
 };
 
 // ---------- Pose plegada para soltar el limón sobre la tapa (2026-11-18) ----------
@@ -86,10 +84,12 @@ constexpr PuntoFranja CAJA_ARRIBA[] = {
 // (J2 en la zona y J3 >= SOLTAR_Q3_MIN); mientras J1 esté más allá, J2 y J3 no pueden salir de ahí (estirado choca con
 // el soporte de la visión). Modelo (cinematica.py, extrapolado): J1 125 -> pinza a ~23 cm de J1, ~19 cm sobre la tapa,
 // ~16 cm del mástil
-constexpr float SOLTAR_Q2_MIN = 42.0f, SOLTAR_Q2_MAX = 51.0f;  // 51: (50,2; 85,3) también llega bien (18/11)
+// 22/12 paralelogramo: zona plegada alrededor de la canasta (125,6; 8; 84). El usuario, mirando el brazo en
+// (125,3; 8; 83,8): 8 cm al mástil y 30-40° más libres en esa pose
+constexpr float SOLTAR_Q2_MIN = 4.0f, SOLTAR_Q2_MAX = 12.0f;
 // 30/11 pieza nueva: con J2 46,7 J3 llega a 66 y se traba yendo a 68 (66,2): plegado desde 62, tope 67 (antes 78 y 85)
-constexpr float SOLTAR_Q3_MIN = 62.0f;   // desde acá el brazo cuenta como plegado (para J1 > J1_MAX_NORMAL)
-constexpr float SOLTAR_Q3_MAX = 67.0f;   // borde de arriba de la franja en la zona (66,2 alcanzado + ~1; antes 85)
+constexpr float SOLTAR_Q3_MIN = 80.0f;   // desde acá el brazo cuenta como plegado (para J1 > J1_MAX_NORMAL)
+constexpr float SOLTAR_Q3_MAX = 0.0f;    // 22/12: 0 = manda FRANJA_ARRIBA (la zona ya está adentro de la franja)
 constexpr float J1_MAX_NORMAL = 111.0f;  // tope de J1 fuera de la pose plegada; 30/11: 118 -> 111 (brazo reimpreso: abierto
                                          // toca el mástil más allá de ~111°; con MARGEN_LIMITE, mv y joystick hasta 108°)
 
@@ -116,13 +116,15 @@ constexpr float HOMING_RETROCESO = 3.0f;   // ° donde queda cada una después d
 // Más tarde, mismo día (pedido del usuario: la pose que ve en el joystick, J1 2,8 · J2 6,0 · J3 3,2 leídos): J2 6°,
 // J1 y J3 3° (llegan a ~2,8 y ~3,2 como en los homing anteriores). Para que la franja no la corte se agregó el punto
 // (6,0, 3,2) a FRANJA_ARRIBA. El reposo de los scripts sigue en mv 3 17 4
-constexpr float HOMING_RETROCESO_J2 = 6.0f;
-constexpr float HOMING_RETROCESO_J3 = 3.0f;
+// 22/12 (usuario, brazo con paralelogramo 350/95): reposo con el antebrazo plegado, leído en placa (2,8; 5,7; 63,4)
+// con el cero nuevo de J2 (~25° del viejo). J1 se pide en 3 y queda en ~2,8
+constexpr float HOMING_RETROCESO_J2 = 5.7f;
+constexpr float HOMING_RETROCESO_J3 = 63.4f;
 // Si J2/J3 llegan a menos de esto del retroceso pero no quedan firmes en 15 s, el homing las acepta donde están
 // (2026-11-18: con la pinza RDS3218 J2 quedaba en 6,6-7,1° y el homing se cortaba)
 constexpr float HOMING_TOL_SIN_FIRME = 2.0f;
 constexpr float HOMING_PRE_SUBIDA_J2 = 8.0f;  // ° que sube J2 antes del homing si J3 arranca con su final de carrera apretado (2026-11-10)
-constexpr float HOMING_Q2_MAX_ARRANQUE = 25.0f;  // con el cero conocido, J2 más alta: el codo no llega a su final
+constexpr float HOMING_Q2_MAX_ARRANQUE = 22.0f;  // con el cero conocido, J2 más alta: el codo no llega a su final
 // Sin cero, recorrido máximo buscando el final de carrera. 2026-11-03: 15° (arrancó estirado, J3 subió 28° y se trabó
 // contra la franja vieja). 2026-11-04, pedido del usuario: SIN límite propio (0 = el homingRecorridoMax de cada una,
 // 120-130°, todo el rango), para bajar el brazo con "h" desde donde quedó. Siguen el corte por trabada (duty al tope
@@ -194,7 +196,9 @@ constexpr ConfigArticulacion CFG_J1 = {
     // ojo con el brazo estirado: ni "mv" ni el joystick esquivan el soporte. Con MARGEN_LIMITE, hasta 115°
     // 2026-11-18: 118 -> 133° (130 con margen; el usuario: "a 130 no topa con nada") solo con el brazo plegado
     // (SOLTAR_*); si no, J1_MAX_NORMAL (118)
-    0.0f, 133.0f, 70.0f,
+    // 22/12: 133 -> 160 (157 con margen), solo plegado (SOLTAR_*): para llevar la canasta a 155, del otro lado del mástil (usuario).
+    // El modelo da ~2,5 cm de aire al pasarlo en 135-139 (en 125,3 daba 5 cm y el usuario midió 8): MEDIR
+    0.0f, 160.0f, 70.0f,
     0.549f, 4.0f,                         // PI de velocidad de 12 (terminada)
     17.0f, 17.0f, 17.0f, 17.0f, 0.0f,     // feedforward de 12 (sin gravedad)
     2.0f, 30.0f, 60.0f, 3.0f, 0.3f, 0.6f, 200,
@@ -202,7 +206,7 @@ constexpr ConfigArticulacion CFG_J1 = {
     1.5f, 2.0f, 2.0f, 50.0f, 130.0f, 1500, 8.0f, 1.5f,  // homing a 1,5 °/s (2026-11-03, antes 1; rápido a 3 °/s)
     // 01/12, usuario: homingVelRapida 3 -> 8 °/s. A 3 °/s J1 iba a pulsos y hacía vibrar la pinza (pega con ~30 %, se
     // dispara a ~6 °/s y se vuelve a pegar con ~18 %; trayectorias del 10-11/11 y logs/homing_j1_20261201_1033 en la
-    // Pi). El último 1,5° sigue a 1,5 °/s (precisión del cero). Sin cero (1.er homing) sigue a 1,5: después de la demo
+    // Pi). El último 1,5° sigue a 1,5 °/s (precisión del cero). 22/12: sin cero (1.er homing), también
     // 30/11 (brazo reimpreso): pasos chicos de J1 hacia abajo se cortaban "sin cuentas" (no despegaba antes de 150 ms
     // con 25 %). arranquePct 25 -> 45, sinCuentasMs 150 -> 300 y atascoDuty 35 -> 50 (como J2/J3 el 04/11)
     2.0f, 50.0f, 300, 45.0f, 300, 5.0f, 100, 30.0f,
@@ -222,7 +226,9 @@ constexpr ConfigArticulacion CFG_J2 = {
     // casi no carga a J2: en la aproximación se pega, despega con +27 % y se pasa ~0,7° (95,65 en un mv a 95 y 90,75 en
     // uno a 90) y para volver hacia abajo no despega ni con -46 % (corte "sin cuentas", trayectoria_20261104_224409 y
     // _225335_cortado). En 74° el peso frena el salto (se pasa <= 0,15°). Con MARGEN_LIMITE, destinos hasta 80°
-    0.0f, 83.0f, 70.0f,
+    // 22/12: el final de carrera de J2 se corre ~30° hacia arriba (juego con el brazo vertical). 83 -> 50 PROVISORIO
+    // (MEDIR): 50 + 30 = 80 del cero viejo. Las tablas de arriba ya están con el cero nuevo
+    0.0f, 50.0f, 70.0f,
     0.549f, 4.0f,
     35.0f, 25.0f, 22.0f, 8.0f, 8.0f,      // despegue 35 % (medido a 20 kHz), resto PROVISORIO (19)
     2.0f, 20.0f, 60.0f, 3.0f, 0.3f, 0.6f, 200,  // 2026-10-31: con tolPos 0,15 y bandaInt 0,1 J2 repetía peor (0,29°; una vez "no quedan firmes")
@@ -267,7 +273,8 @@ constexpr ConfigArticulacion CFG_J3 = {
     // (trayectoria_20261105_162907, (65, 60)). La llegada sigue en 0,15
     2.0f, 20.0f, 60.0f, 3.0f, 0.20f, 0.6f, 200,
     3.0f, 8.0f, 15.0f, 0.1f,              // compensación de fricción 15 % (19: no se pasa, 0,09°); bandaInt 0,2 -> 0,1
-    1.5f, 2.0f, 2.0f, 50.0f, 120.0f, 1500, 2.0f, 1.5f,  // homing a 1,5 °/s (2026-11-03; 19: flanco ~0,04° a 1)
+    // 22/12: con cero, J3 vuelve a 5 °/s y los últimos 4° lentos (el reposo nuevo está en 63°)
+    1.5f, 2.0f, 2.0f, 50.0f, 120.0f, 1500, 5.0f, 4.0f,  // homing a 1,5 °/s (2026-11-03; 19: flanco ~0,04° a 1)
     // arranquePct ("sin cuentas") 45 -> 60 % (2026-11-04, trayectoria_20261104_234152: pegada, J2 despega con 44-48 % y
     // J3 con hasta 37 %; con 45 % se cortaba a veces, en la repetibilidad _233423_cortado). Igual que el atasco (60 %)
     2.0f, 60.0f, 300, 60.0f, 150, 5.0f, 100, 30.0f,

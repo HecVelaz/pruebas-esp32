@@ -48,7 +48,7 @@ NOMBRES = ("J1", "J2", "J3")
 # Al final de cada serie (salvo --sin-volver): cerca del cero, listo para el próximo homing. 2026-11-04: 3 3 3 -> 3 10 5
 # (el punto intermedio de las salidas): en (3, 3) J2/J3 llegaban sin la aproximación desde abajo (el punto previo
 # quedaba a 1° del final de carrera) y J3 oscilaba ±0,3° hasta "no quedan firmes" (trayectoria_20261104_230336_cortado)
-VOLVER = "mv 3 17 4"  # 2026-11-10: (10, 5) quedó fuera de la franja nueva; noche: (20, 5) -> (17, 4), como el homing
+VOLVER = "mv 3 5.7 63.4"  # 22/12: reposo del paralelogramo; antes 3 17 4. 2026-11-10: (10, 5) quedó fuera de la franja nueva; noche: (20, 5) -> (17, 4), como el homing
 COLUMNAS = ["t_ms", "etapa"] + [f"{c}{i}" for i in (1, 2, 3) for c in ("q", "r", "u", "w", "s")]
 ESTADOS = {0: "suelta", 1: "yendo", 2: "llegó", 3: "firme", 4: "frenada", 5: "siguiendo", 6: "homing"}
 ETAPAS = {0: "", 1: "recorrido", 2: "aproximación", 3: "llegada", 4: "asentamiento", 8: "joystick", 9: "homing"}

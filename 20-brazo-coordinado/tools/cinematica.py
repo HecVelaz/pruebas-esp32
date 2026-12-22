@@ -66,14 +66,13 @@ MARGEN = 30.0          # mm de aire a la caja, al mástil y al piso
 
 # Límites (grados del encoder, como el firmware: include/config.h, con MARGEN_LIMITE 3° y MARGEN_FRANJA 1°)
 Q1_LIM = (3.0, 108.0)   # 30/11: brazo reimpreso, J1_MAX_NORMAL 111 en config.h (abierto toca el mástil); antes 115
-Q2_LIM = (3.0, 80.0)
-Q3_LIM = (3.0, 98.5)
+Q2_LIM = (3.0, 47.0)    # 22/12: cero de J2 corrido ~25°, como config.h
+Q3_LIM = (3.0, 122.0)
 Q3_MENOS_Q2_MIN = -34.0     # J3 firme hasta acá (30/11 pieza nueva: firme a -34,9 y -34,2; antes -25), como config.h
 # 2026-11-10 (doble helicoidales): medida de nuevo, resultados/limites_20261110_145545.csv
-FRANJA_ARRIBA = [(0, 0.5), (3.4, 1.05), (5.8, 8.1), (10.6, 10.3), (15.1, 15.4), (21.0, 20.3), (30.4, 32.4), (45.2, 51.9),
-                 (55.0, 71.7), (62.0, 79.4), (70.3, 89.5), (79.6, 88.4)]  # 30/11 pieza nueva (limites_20261130_183011), como config.h
+FRANJA_ARRIBA = [(0, 77.0), (4.95, 81.2), (7.4, 86.4), (10.3, 87.0), (22.2, 106.1), (28.3, 110.7), (37.75, 115.3), (46.6, 118.6)]  # 22/12 paralelogramo (limites_20261222_153132), como config.h
 MARGEN_FRANJA = 1.0
-ZONA_MEDIDA = ((9.0, 79.0), (4.0, 76.0))    # q2, q3 de las poses de calibración (11/11)
+ZONA_MEDIDA = ((10.0, 38.0), (25.0, 95.0))    # q2, q3 de las 5 poses del 22/12 (cinta, a ojo)
 
 
 def _cols(q2, q3, grado):
@@ -102,6 +101,8 @@ class Modelo:
         if filas is None and BIELA_JSON.exists():
             b = json.loads(BIELA_JSON.read_text())
             self.c3 = np.array(b["c3"])
+            if "c2" in b:   # 22/12: paralelogramo, los dos ángulos completos
+                self.c2 = np.array(b["c2"])
             self.c2 = self.c2 + np.array([b.get("da2", 0.0), 0.0, 0.0])   # el brazo, girado da2° (constante)
 
     def plano(self, q2, q3):
@@ -152,7 +153,7 @@ def directa(q1, q2, q3):
 
 
 # 2026-11-10 noche: borde de abajo medido (J2 se corre sola), además de la recta; como FRANJA_ABAJO del firmware
-FRANJA_ABAJO = [(50.0, 1.0), (56.1, 18.0), (61.5, 21.1), (70.5, 28.35), (75.6, 34.5), (80.0, 57.5)]  # 30/11 pieza nueva; 80 el viejo (sin medir)
+FRANJA_ABAJO = [(24.0, 0.0), (25.0, 11.2), (26.0, 16.0), (28.0, 22.1), (30.0, 26.7), (32.0, 30.4), (35.0, 35.1), (38.0, 39.0), (42.0, 43.5), (46.0, 47.2), (50.0, 50.4)]  # 22/12: alcance <= 700 mm, como config.h
 
 
 def q3_min_tabla(q2):
@@ -165,8 +166,8 @@ def q3_min_tabla(q2):
 # Pose plegada para soltar (firmware config.h SOLTAR_*: J2 42-51 -> borde de arriba 85, 2026-11-18). SOLO cuando
 # USAR_ZONA (caminos de la canasta) y con 2° de margen a sus bordes en J2: el 18/11 la salida del agarre la usó con J2 en
 # 50,08, J2 se pasó a 51,01 (afuera) con J3 en 74,7 y el firmware cortó por la franja
-SOLTAR_Q2 = (44.0, 49.0)
-SOLTAR_Q3_MAX = 67.0   # 30/11 pieza nueva (antes 85), como config.h
+SOLTAR_Q2 = (0.0, 0.0)   # 22/12: zona plegada apagada, como config.h
+SOLTAR_Q3_MAX = 0.0
 USAR_ZONA = False
 
 

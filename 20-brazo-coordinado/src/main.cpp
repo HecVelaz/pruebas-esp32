@@ -311,6 +311,10 @@ bool homingPasoArt(int i) {
   Articulacion &a = art[i];
   if (hm.etapa[i] == 0) {
     a.homing(hm.conCero[i], hm.conCero[i] ? 0.0f : HOMING_RECORRIDO_SIN_CERO);
+    // 22/12 (pedido del usuario: el primer homing tardaba 51 s y a 1,5 °/s iba a tirones): sin cero también busca a
+    // homingVelRapida; al tocar el final de carrera se aleja y el flanco lo toma despacio. J2 y J3, las dos a 5 °/s:
+    // q3 - q2 no cambia (HOMING_RECORRIDO_SIN_CERO)
+    if (!hm.conCero[i] && a.homingAcelerar() && i == I2) hm.j2Rapida = true;   // que no se acelere otra vez
     hm.etapa[i] = 1;
     msg("   %s buscando su final de carrera...", a.cfg().nombre);
     return true;
@@ -713,6 +717,20 @@ bool buscarIntermedio(float s2, float s3, float o2, float o3, float tolerado, fl
   return isfinite(mejor);
 }
 
+// 22/12 (pedido del usuario: a la canasta con los tres ejes a la vez): con destino plegado y saliendo sin plegar con J1
+// en su rango normal, ¿J2 y J3 terminan de plegarse antes de que J1 pase de su tope normal? J1 con su aceleración más
+// alta (la de mvp) y J2/J3 con 20 % + 0,5 s de atraso. Además vigila la medición (>> PLEGADO)
+bool pliegaAntesDelTope(const float obj[N]) {
+  const float tope = J1_MAX_NORMAL - MARGEN_LIMITE, q1 = art[I1].q(), D = obj[I1] - q1;
+  if (q1 > tope) return false;
+  if (obj[I1] <= tope) return true;
+  const float d23[N] = {0.0f, obj[I2] - art[I2].q(), obj[I3] - art[I3].q()};
+  const float t = duracion(d23, mvFactorVel, 0.0f) * 1.2f + 0.5f;
+  const float v = mvFactorVel * CFG_J1.vMax, a = fminf(mvFactorVel * CFG_J1.aMax, MV_ACEL_MAX_PASO[I1]);
+  const float x = fminf(t / fmaxf(1.875f * D / v, sqrtf(5.774f * D / a)), 1.0f);
+  return q1 + D * x * x * x * (10.0f - 15.0f * x + 6.0f * x * x) <= tope;
+}
+
 // "mv <q1> <q2> <q3>": valida el destino (límites con margen, franja con MARGEN_FRANJA) y el camino de J2 y J3 (recta
 // hasta el punto previo de la aproximación y el último tramo, como en mvIniciar()) dentro de la franja
 void comandoMv(const char *args, bool dePaso = false) {
@@ -745,7 +763,8 @@ void comandoMv(const char *args, bool dePaso = false) {
   // J1 más allá de J1_MAX_NORMAL (o volviendo de ahí): J2 y J3 plegadas al salir y al llegar (el camino entre dos
   // poses plegadas queda adentro: la zona es un rectángulo y J2/J3 van en recta)
   if (fmaxf(obj[I1], art[I1].q()) > J1_MAX_NORMAL - MARGEN_LIMITE &&
-      (!plegado(obj[I2], obj[I2], obj[I3]) || !plegado(art[I2].q(), art[I2].q(), art[I3].q()))) {
+      (!plegado(obj[I2], obj[I2], obj[I3]) ||
+       (!plegado(art[I2].q(), art[I2].q(), art[I3].q()) && !pliegaAntesDelTope(obj)))) {
     msg("J1 pasada %.0f° solo con el brazo plegado al salir y al llegar: J2 entre %.0f° y %.0f°, J3 desde %.0f° "
         "(primero mv a la pose plegada con J1 <= %.0f°).", J1_MAX_NORMAL - MARGEN_LIMITE, SOLTAR_Q2_MIN, SOLTAR_Q2_MAX,
         SOLTAR_Q3_MIN, J1_MAX_NORMAL - MARGEN_LIMITE);

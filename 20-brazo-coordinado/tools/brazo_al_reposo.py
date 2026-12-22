@@ -1,8 +1,10 @@
-"""Emergencia (2/12): llevar el brazo al reposo (3, 17, 4) desde la Pi cuando la app no puede (homing trabado, enlace
+"""Emergencia (2/12): llevar el brazo al reposo (punta.REPOSO) desde la Pi cuando la app no puede (homing trabado, enlace
 caído). Planea con punta.py (el mismo rest_plan del puente: camino dentro de la franja y sin choques) y manda los mv por
-/brazo/comando a media velocidad, esperando el "Llegó" de cada uno. Plegado en la canasta (J1 > 111): primero J1 a 100
-plegado, como el puente. Cualquier corte o rechazo: "s" (frena donde está) y termina.
-Uso (en la Pi): python3 ~/scripts/brazo_al_reposo.py        (solo muestra el plan: agregar --mover para moverlo)"""
+/brazo/comando a media velocidad, esperando el "Llegó" de cada uno. En la canasta (J1 > punta.EN_CANASTA_Q1): primero sale
+plegado a DESPLEGAR, como el puente. Cualquier corte o rechazo: "s" (frena donde está) y termina.
+Uso (en la Pi): python3 ~/scripts/brazo_al_reposo.py        (solo muestra el plan: agregar --mover para moverlo)
+    --canasta     va a la canasta (punta.CAMINO_CANASTA) en lugar de al reposo
+    --hasta N     con --canasta: solo los primeros N puntos del camino (22/12: probarlo por partes)"""
 import os, sys, time, re
 sys.path.insert(0, os.path.expanduser('~/scripts/20-brazo-coordinado/tools'))
 mover = '--mover' in sys.argv
@@ -31,13 +33,24 @@ if m.group(4) != '111':
     sys.exit(f'el brazo no tiene los ceros ({est[0]}): hace falta el homing (h) con el brazo bajo')
 print('brazo en', q)
 pasos = []
-if q[0] > 111. and q[1] >= 42.3 and q[2] >= 62.:   # en la canasta, plegado: J1 a 100 plegado (como el puente)
-    pasos.append((100., q[1], q[2])); q = pasos[-1]
+a_canasta = '--canasta' in sys.argv0
+if q[0] > p.EN_CANASTA_Q1 and not a_canasta:   # en la canasta: sale plegado (como el puente)
+    pasos.append(p.DESPLEGAR); q = pasos[-1]
 if '--salir' in sys.argv0:   # 2/12: la pinza en el limón: primero recta hacia atrás (como "ajustar"), sin arrastrarlo
     sa, _ = p.planear_salida_max(q)
     if sa:
         pasos += [tuple(round(v, 2) for v in x) for x in sa]; q = sa[-1]
-plan, avisos = p.con_margen(p.MARGEN_SALIDA_CARGA, p.planear_q, (max(3., q[0]), q[1], q[2]), p.REPOSO)
+if a_canasta:
+    hasta = int(sys.argv0[sys.argv0.index('--hasta') + 1]) if '--hasta' in sys.argv0 else len(p.CAMINO_CANASTA)
+    plan, avisos = list(p.CAMINO_CANASTA[:hasta]), []
+    if q[0] > 90.:   # ya giró: sin volver al primer punto
+        plan = plan[1:]
+    for a, b in zip([q] + plan, plan):
+        avisos += p.revisar_camino(a, b)
+    if avisos or not plan:
+        sys.exit(f'sin camino seguro a la canasta: {avisos}')
+else:
+    plan, avisos = p.con_margen(p.MARGEN_SALIDA_CARGA, p.planear_q, (max(3., q[0]), q[1], q[2]), p.REPOSO)
 if plan is None:
     sys.exit(f'sin camino seguro al reposo: {avisos}. Moverlo con el joystick de la app (siempre deja volver adentro)')
 pasos += [tuple(round(v, 2) for v in x) for x in plan]
