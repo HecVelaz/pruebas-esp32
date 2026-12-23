@@ -1,0 +1,7 @@
+Recalibración SIN tablero, 2026-12-21
+Las cámaras se movieron entre sí después del 12/11 (desalineación vertical: 0 px el 12/11, -8,5 px el 2/12, +11,3 px el 21/12).
+Intrínsecos, distorsión y baseline (100,3 mm): los de calibracion_mastil (12/11). Solo cambia rectification_matrix de right:
+giro relativo (-1.00, -0.78, 0.50) grados, ajustado con 1867 puntos SIFT de la escena (4 pares).
+Diferencia vertical tras rectificar: mediana 11,31 -> 0,17 px (p95 13,40 -> 0,65).
+Control con limones de medida conocida a ~0,86 m: chico 46x48 mm (real 42,6x52,2), grande 53x67 mm (real 50,9x70,9).
+Supone que la distancia entre cámaras no cambió. FALTA: control con cinta (MEDIR) y, cuando haya, calibrar con tablero.

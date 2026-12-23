@@ -230,7 +230,9 @@ constexpr ConfigArticulacion CFG_J2 = {
     // (MEDIR): 50 + 30 = 80 del cero viejo. Las tablas de arriba ya están con el cero nuevo
     0.0f, 50.0f, 70.0f,
     0.549f, 4.0f,
-    35.0f, 25.0f, 22.0f, 8.0f, 8.0f,      // despegue 35 % (medido a 20 kHz), resto PROVISORIO (19)
+    // 22/12 (probar_ff_j2.py, resultados/ff_j2_20261222.txt): con el brazo nuevo, - siempre es subir contra el peso: 22/8 ->
+    // 35/25 (de 32 a 12° despega en 0,68 s y no 1,28; pico 11,8 °/s y no 14,6). + (bajar) queda: con 22/8 tardaba más
+    35.0f, 25.0f, 35.0f, 25.0f, 8.0f,     // despegue 35 % (medido a 20 kHz)
     2.0f, 20.0f, 60.0f, 3.0f, 0.3f, 0.6f, 200,  // 2026-10-31: con tolPos 0,15 y bandaInt 0,1 J2 repetía peor (0,29°; una vez "no quedan firmes")
     3.0f, 8.0f, 0.0f, 0.2f,               // sin compensación de fricción (19: llega sin ella)
     // homing a 1,5 °/s (2026-11-03: 0,5 tardaba 6,3 s en 3°, 1 tardaba 3,4 s; 19: flanco ~0,07° a 0,5). Duty máximo 65 % (PROVISORIO): con 50 % no la levantaba desde el final

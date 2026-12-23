@@ -554,7 +554,8 @@ DE_PASO = {"ir frente al limón": (True, False), "salir de frente": (True, True)
 # la aproximación del firmware (APROX_GRADOS, siempre desde abajo en J2/J3): al subir, J2/J3 bajan, se pasaban 2° y
 # volvían, y la punta subía ~1,6 cm de más y empujaba el limón. Ahora todo mvp, en pasos chicos (PASO_ENTRADA), y antes
 # de cerrar ("firme") espera hasta ESPERA_FIRME_S a que las tres estén firmes (e=3/4 del firmware)
-PASO_ENTRADA = 25.0   # mm por mvp al entrar de frente (con un mv de 10 cm la punta se curvaba ~12 mm)
+PASO_ENTRADA = 100.0  # mm por mvp al entrar de frente. 22/12: 25 -> 100 (usuario: entraba a pulsos, cada mvp arranca y frena);
+                      # con la geometría calibrada se aparta <= 5 mm de la recta (1-4 en casi todas las alturas)
 ESPERA_FIRME_S = 3.0
 
 
@@ -616,24 +617,27 @@ RES = Path(__file__).absolute().parent.parent / "resultados"
 CAL_CAMARA = RES / "camara_brazo_20261112_203642_camara.csv"
 CAL_BRAZO = RES / "camara_brazo_20261112_203659_brazo.csv"
 CAL_SIN = ("P5",)
+TF_ARUCO = RES / "camara_brazo_aruco.json"
 DISPERSION_MAX = 10.0   # mm: más que esto, el limón se movió o la visión duda -> no agarrar
 MIN_POSICIONES = 3
 RADIO_LIMON = 25.0      # mm (limón de juguete de 5 cm; uno real: ~30)
 AGARRAR_PINZA_US = 1200 # 18/11, RDS3218: pz c (con el MG996R 1300, un poco más que su pz c 1250)
-AGARRAR_ADELANTE = -27.0  # mm más allá del centro del limón, en la dirección de entrada (18/11: 40 -> 28; 23/11, usuario:
+AGARRAR_ADELANTE = 0.0    # 22/12, geometría y cámaras con ArUco: 0, lo que falte lo da el ajuste fino. Antes: mm más allá del centro del limón, en la dirección de entrada (18/11: 40 -> 28; 23/11, usuario:
                           # 13, -7 y -27: la pinza superaba el limón; negativo = antes del centro)
 # 18/11, el usuario: para centrar la pinza en los limones, 1-1,5 cm a la izquierda y 1-1,5 cm más arriba
-AGARRAR_IZQUIERDA = -7.5     # mm, a la izquierda de la dirección de entrada (mirando desde J1 hacia el limón);
+AGARRAR_IZQUIERDA = -17.5    # 22/12: la pinza está corrida a la izquierda del plano del brazo (marca a -93; pinza a 110 de la marca). Antes -7,5: mm, a la izquierda de la dirección de entrada (mirando desde J1 hacia el limón);
                              # 23/11, usuario: 2 cm más a la derecha (con el limón a ~86 cm de la cámara)
 # Corrimiento hacia arriba, en altura real, según la altura del limón (18/11: +12,5 mm centraba los de ~46-52 cm; a
 # 35 cm empujaba el limón: 1 cm más abajo). Interpolado y constante fuera del rango
 AGARRAR_ARRIBA_H = (350.0, 500.0)    # mm del piso
-AGARRAR_ARRIBA_MM = (2.5, 12.5)      # mm hacia arriba
+AGARRAR_ARRIBA_MM = (0.0, 0.0)       # mm hacia arriba (22/12: 0, antes 2,5 y 12,5)
 AGARRAR_DZ = 0.0        # mm: 13/11 -10 (1 cm más abajo de lo que da la visión); 18/11 0: lo corrige Z_VISION_*
 # Altura de la visión corregida (18/11, 3 limones medidos con cinta a 33 / 46 / 51 cm del piso: la visión daba
 # 31,2 / 49,8 / 56,1 cm; error de escala, recta con < 4 mm de residuo). z (modelo) = Z_VISION_A + Z_VISION_B · z visión.
 # Con piso ≈ 256 + 1,43·z (cinta, 12/11). Rehacer si se mueve una cámara o se recalibra cámara -> brazo
-Z_VISION_A, Z_VISION_B = 23.1, 0.718
+# 22/12, ArUco: sin corrección (0, 1); compensaba la geometría vieja. Alturas: mm del piso = ALT_A + ALT_B · z
+Z_VISION_A, Z_VISION_B = 0.0, 1.0
+ALT_A, ALT_B = 255.0, 1.0   # tapa a 25,5 cm del piso; antes 256 + 1,43·z
 # 2/12, ArUco en la pinza (resultados/aruco_pinza_20261202, 16 poses con estéreo): con Z_VISION la altura cierra
 # (4 mm), pero adelante depende de la altura: abajo la pinza queda corta y arriba se pasa, 31,8 mm por cada 10 cm
 # (rms 21 -> 7 mm). Cero en la altura media del ajuste fino del 30/11 (48,5 cm), que ya lleva lo constante. Los
@@ -800,7 +804,7 @@ def _planear_agarre(s, limon, a_canasta, abajo):
     if abajo > 0:   # 1/12: de frente hasta abajo del limón y subir vertical (ver abajo)
         r = math.hypot(limon[0], limon[1])
         meta = (limon[0] - ABAJO_ATRAS_MM * limon[0] / r, limon[1] - ABAJO_ATRAS_MM * limon[1] / r, limon[2])
-        bajo = (meta[0], meta[1], meta[2] - abajo / 1.43)
+        bajo = (meta[0], meta[1], meta[2] - abajo / ALT_B)
         for d in ENTRADA_MM:
             pb, m = (con_zona(planear_frente, s, *bajo, d=d, paso=PASO_ENTRADA) if plegado else
                      planear_frente(s, *bajo, d=d, paso=PASO_ENTRADA))
@@ -915,17 +919,17 @@ def limon_de_cara(tf, cara, n, disp, usar_ajuste=True):
     # desde J1 hacia el limón: (-uy, ux)) y + AGARRAR_ARRIBA_REAL de altura real (el modelo: 1 mm = 1,43 mm reales)
     x = float(x) + AGARRAR_ADELANTE * ux - AGARRAR_IZQUIERDA * uy
     y = float(y) + AGARRAR_ADELANTE * uy + AGARRAR_IZQUIERDA * ux
-    h_real = 256 + 1.43 * z   # mm del piso
+    h_real = ALT_A + ALT_B * z   # mm del piso
     arriba = float(np.interp(h_real, AGARRAR_ARRIBA_H, AGARRAR_ARRIBA_MM))
     da_h = float(np.clip(ADELANTE_POR_ALTURA * (h_real - ADELANTE_ALTURA_REF), -ADELANTE_ALTURA_MAX, ADELANTE_ALTURA_MAX))
     x, y = x + da_h * ux, y + da_h * uy
-    zz = float(z) + AGARRAR_DZ + arriba / 1.43
+    zz = float(z) + AGARRAR_DZ + arriba / ALT_B
     ULTIMA["base"] = (x, y, zz)       # sin el ajuste fino (lo que guarda "ajustar")
     ULTIMA["cara"] = tuple(float(v) for v in cara)
     ULTIMA["h"] = h_real
     if usar_ajuste and AJUSTE["coef"]:
         da, di, ds = delta_ajuste(cara, h_real)
-        x, y, zz = x + da * ux - di * uy, y + da * uy + di * ux, zz + ds / 1.43
+        x, y, zz = x + da * ux - di * uy, y + da * uy + di * ux, zz + ds / ALT_B
         print(f"  ajuste fino ({AJUSTE['n']} puntos): {da / 10:+.1f} cm adelante, {di / 10:+.1f} izquierda, "
               f"{ds / 10:+.1f} arriba")
     limon = (round(x), round(y), round(zz))
@@ -933,7 +937,7 @@ def limon_de_cara(tf, cara, n, disp, usar_ajuste=True):
           f"{disp:.1f} mm)")
     if da_h:
         print(f"  corrección por altura (ArUco 2/12): {da_h / 10:+.1f} cm adelante")
-    print(f"  limón: a {r / 10:.0f} cm de J1, ~{(256 + 1.43 * z) / 10:.0f} cm del piso (z visión {float(z_vis):.0f}, "
+    print(f"  limón: a {r / 10:.0f} cm de J1, ~{(ALT_A + ALT_B * z) / 10:.0f} cm del piso (z visión {float(z_vis):.0f}, "
           f"corregida {z:.0f}) -> agarre en ({limon[0]}, {limon[1]}, {limon[2]})")
     return limon
 
@@ -1058,7 +1062,7 @@ def ajustar(placa, vision, tf, seg, timeout):
         except (ValueError, KeyError, IndexError):
             print("Uso: a+ / a- / i+ / i- / s+ / s- [mm]   |   j <art> <grados>   |   ok   |   cancelar")
             continue
-        paso = {"a": u * mm, "i": izq * mm, "s": np.array([0.0, 0.0, mm / 1.43])}[eje] * signo
+        paso = {"a": u * mm, "i": izq * mm, "s": np.array([0.0, 0.0, mm / ALT_B])}[eje] * signo
         q, mot = k.inversa(*(meta + paso))
         if q is None or mot or k.problemas(*q):
             print("NO:", "; ".join(mot or k.problemas(*q) if q is not None else mot))
@@ -1069,7 +1073,7 @@ def ajustar(placa, vision, tf, seg, timeout):
         d = meta - np.array(base)
         fila = (time.strftime("%H:%M:%S"), *[round(v, 1) for v in base], *[round(v, 1) for v in meta],
                 *[round(v, 1) for v in cara], round(h_real, 1), round(float(d @ u), 1), round(float(d @ izq), 1),
-                round(float(d[2]) * 1.43, 1))
+                round(float(d[2]) * ALT_B, 1))
         ruta = RES / time.strftime("ajuste_%Y%m%d.csv")
         nuevo = not ruta.exists()
         with open(ruta, "a") as f:
@@ -1317,6 +1321,10 @@ def cosechar(placa, vision, tf, n, seg, timeout, confirmar=True):
 
 
 def cargar_tf_agarre():
+    if TF_ARUCO.exists():   # 22/12: con el ArUco de la pinza (aruco_ajuste.py)
+        d = json.loads(TF_ARUCO.read_text())
+        print(f"[calibración cámara -> brazo: ArUco, {d['poses']} poses, {d['fecha']}, error {d['rms_mm']} mm]")
+        return np.array(d["R"]), np.array(d["t"])
     R, t, nombres, loo = ajc.cargar_tf(CAL_CAMARA, CAL_BRAZO, RADIO_LIMON, CAL_SIN)
     print(f"[calibración cámara -> brazo: {len(nombres)} puntos, radio {RADIO_LIMON:.0f} mm, error esperado "
           f"~{loo:.0f} mm (dejando cada punto afuera)]")

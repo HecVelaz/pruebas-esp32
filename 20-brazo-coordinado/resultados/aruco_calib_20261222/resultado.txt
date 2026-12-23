@@ -1,0 +1,46 @@
+50 vistas de 27 poses
+  rx       -1.263 ± 0.002
+  ry       -1.357 ± 0.001
+  rz        1.168 ± 0.001
+  tx      202.594 ± 0.853
+  ty      207.130 ± 1.171
+  tz      304.700 ± 0.374
+  a2       83.592 ± 0.138
+  a3       -1.624 ± 0.135
+  s1        1.006 ± 0.002
+  adel     46.338 ± 1.360
+  izq     -92.538 ± 0.932
+  mx       -0.032 ± 0.005
+  my        0.060 ± 0.005
+  mz       -0.018 ± 0.002
+  dx        0.005 ± 0.000
+  dy        0.002 ± 0.000
+  dz        0.002 ± 0.001
+  p2        1.066 ± 0.003
+  p3        0.963 ± 0.002
+reproyección: rms 0.47 px, máxima 1.5 px
+  q [4.0, 8.1, 60.0]: error x -1 y -0 z -0 mm; lado 33.9
+  q [4.0, 14.1, 48.1]: error x +1 y +0 z +1 mm; lado 33.7
+  q [4.0, 20.0, 60.0]: error x +1 y +0 z +0 mm; lado 33.7
+  q [4.0, 27.1, 72.0]: error x -0 y +0 z +0 mm; lado 33.9
+  q [4.0, 34.0, 62.1]: error x +1 y +1 z +0 mm; lado 33.7
+  q [4.0, 30.2, 46.1]: error x +2 y +0 z -0 mm; lado 33.5
+  q [4.0, 22.1, 38.0]: error x +1 y +1 z -0 mm; lado 33.5
+  q [16.1, 22.1, 38.0]: error x -1 y -1 z -0 mm; lado 33.6
+  q [16.1, 30.1, 46.0]: error x +2 y -1 z +0 mm; lado 33.5
+  q [16.1, 27.0, 72.0]: error x -1 y -0 z -0 mm; lado 33.8
+  q [16.1, 20.1, 60.1]: error x +0 y -1 z -1 mm; lado 33.7
+  q [16.1, 14.1, 48.1]: error x -0 y -1 z -0 mm; lado 33.6
+  q [16.1, 8.0, 60.0]: error x -2 y -1 z -0 mm; lado 33.9
+  q [27.9, 8.0, 60.0]: error x -2 y -0 z -0 mm; lado 34.0
+  q [27.9, 13.9, 48.1]: error x +0 y +0 z +0 mm; lado 33.6
+  q [27.9, 20.0, 60.0]: error x +1 y -0 z -0 mm; lado 33.6
+  q [27.9, 27.1, 72.0]: error x +0 y +0 z +0 mm; lado 33.7
+  q [27.9, 34.1, 62.1]: error x +1 y +0 z +0 mm; lado 33.5
+  q [27.9, 30.0, 46.1]: error x +1 y +0 z -0 mm; lado 33.4
+  q [27.9, 22.1, 38.0]: error x +1 y +1 z +0 mm; lado 33.5
+  q [39.9, 27.3, 72.0]: error x +0 y +0 z +0 mm; lado 33.8
+  q [39.9, 20.1, 60.1]: error x -0 y -0 z -0 mm; lado 33.8
+  q [39.9, 8.0, 60.0]: error x -1 y +0 z -0 mm; lado 33.8
+marca, estéreo contra brazo: rms 1.3 mm, peor 2.5 mm; lado 33.7 ± 0.1 (real 33.6)
+dejando grupos de 3 poses afuera: 0.6 0.7 0.4 0.6 0.6 0.4 0.3 0.7 0.5 px (media 0.5)

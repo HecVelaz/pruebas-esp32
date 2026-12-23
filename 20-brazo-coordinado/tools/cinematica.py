@@ -103,6 +103,8 @@ class Modelo:
             self.c3 = np.array(b["c3"])
             if "c2" in b:   # 22/12: paralelogramo, los dos ángulos completos
                 self.c2 = np.array(b["c2"])
+            self.L3 = b.get("L3", self.L3)
+            self.pinza = np.array(b.get("pinza", self.pinza), float)
             self.c2 = self.c2 + np.array([b.get("da2", 0.0), 0.0, 0.0])   # el brazo, girado da2° (constante)
 
     def plano(self, q2, q3):
@@ -129,7 +131,7 @@ def modelo():
 # corrido 2,8° y J1 gira 8 % más que lo que cree el firmware (contradice el 26/10, polea de 84 dientes, también a
 # ojo: confirmar). Solo en la cinemática: el firmware y lo medido siguen en grados del encoder
 Q1_CERO_REAL = 2.8
-Q1_ESCALA_REAL = 90.0 / (86.1 - 2.8)
+Q1_ESCALA_REAL = 1.0058   # 22/12, ArUco (27 poses): J1 gira lo que marca; el 8 % de más (90 / 83,3) era a ojo
 
 
 def q1_real(q1):

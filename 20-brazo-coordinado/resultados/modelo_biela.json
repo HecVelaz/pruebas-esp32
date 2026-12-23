@@ -1,1 +1,1 @@
-{"c2": [80.03, -1.0, 0.0], "c3": [3.03, 0.0, -1.0, 0.0, 0.0, 0.0], "da2": 0.0, "n": 5, "fecha": "2026-12-22", "error_mm": 11, "nota": "paralelogramo 350/95; cinta a ojo: MEDIR"}
+{"c2": [83.592, -1.0657, 0.0], "c3": [-1.624, 0.0, -0.9625, 0.0, 0.0, 0.0], "L3": 328.0, "pinza": [176.3, 31.2], "da2": 0.0, "fecha": "2026-12-22", "error_mm": 1.3, "nota": "ArUco en la pinza, 27 poses (aruco_ajuste.py, resultados/aruco_calib_20261222); pinza: 130 mm delante de la marca (usuario)"}

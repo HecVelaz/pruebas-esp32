@@ -1,0 +1,13 @@
+ff (35, 25, 22, 8) []
+   baja   5.7->12.0: despega 0.26 s, pico  8.1 °/s, pasa +0.08°, total 4.0 s
+   baja  12.1->32.0: despega 0.40 s, pico 10.7 °/s, pasa +0.02°, total 5.3 s
+   sube  32.0->12.0: despega 1.28 s, pico 14.6 °/s, pasa +3.90°, total 5.7 s
+ff (22, 8, 35, 25) []
+   sube  12.0->12.0: despega nan s, pico  0.0 °/s, pasa -0.02°, total 1.6 s
+   baja  12.0->32.0: despega 0.74 s, pico 11.8 °/s, pasa +0.03°, total 5.4 s
+   sube  32.0->12.0: despega 0.68 s, pico 11.8 °/s, pasa +3.66°, total 5.7 s
+ff (22, 8, 30, 18) []
+   sube  12.0->12.0: despega nan s, pico  0.0 °/s, pasa -0.01°, total 1.6 s
+   baja  12.0->32.0: despega 0.70 s, pico 12.0 °/s, pasa -0.02°, total 5.5 s
+   sube  32.0->12.0: despega 0.84 s, pico 12.4 °/s, pasa +3.68°, total 6.1 s
+TERMINADO, en reposo
