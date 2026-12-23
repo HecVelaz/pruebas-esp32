@@ -1,0 +1,3 @@
+Corrección del 2026-12-22 sobre calibracion_mastil_20261221, con el ArUco de la pinza (27 poses, aruco_ajuste.py).
+Las cámaras se corrieron ~3,5 px (vertical) desde el 21/12. Solo cambia rectification_matrix de right: giro [0.26, 0.12, 0.1] grados.
+Lado de la marca con el estéreo: 33,7 ± 0,1 mm (real 33,6).

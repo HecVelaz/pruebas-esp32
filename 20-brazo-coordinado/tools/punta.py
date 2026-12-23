@@ -1331,6 +1331,29 @@ def cargar_tf_agarre():
     return R, t
 
 
+def desvio_marca(tf, camara, q):
+    """22/12: cuánto se aparta el ArUco de la pinza (centro en `camera`, mm) de donde lo ponen los encoders con los ángulos
+    q: (x, y, z) mm, cámara - brazo. Sirve para corregir el destino: lo que ve la cámara está corrido eso."""
+    R, t = tf
+    vista = np.array([float(v) for v in ajc.camara_a_cinematica(R, t, camara, 0.0)])
+    m = json.loads(TF_ARUCO.read_text())["marca_mm"]
+    a = math.radians(k.q1_real(q[0]))
+    adelante, izquierda = np.array([-math.cos(a), math.sin(a), 0.0]), np.array([-math.sin(a), -math.cos(a), 0.0])
+    brazo = np.array(k.directa(*q)[1][2]) + adelante * m["adelante"] + izquierda * m["izquierda"] + [0, 0, m["arriba"]]
+    return tuple(float(v) for v in vista - brazo)
+
+
+def correr_destino(desde, q, d):
+    """Los ángulos para que la punta llegue a donde iba con q, menos el desvío d (mm), en un solo mv desde `desde` con el
+    camino revisado. None si no se puede."""
+    p = np.array(k.directa(*q)[0]) - np.array(d)
+    nuevo, motivos = k.inversa(*p)
+    if nuevo is None or motivos:
+        return None
+    nuevo = tuple(round(float(v), 2) for v in nuevo)
+    return None if con_zona(revisar_camino, desde, nuevo) else nuevo
+
+
 def sesion(args):
     placa = Placa(args.puerto)
     vision, tf = None, None

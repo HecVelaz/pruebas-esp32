@@ -38,7 +38,7 @@ def leer_calib(carpeta):
 def marca_robot(p, q):
     """Esquinas de la marca en el marco del brazo (mm)."""
     a1 = math.radians((q[0] - k.Q1_CERO_REAL) * p[8])
-    a2, a3 = math.radians(p[6] - q[1] * p[17]), math.radians(p[7] - q[2] * p[18])
+    a2, a3 = math.radians(p[6] - q[1] * p[17]), math.radians(p[7] - q[2] * p[18] + k.a3_plegado(q[2]))
     r = k.L2 * math.cos(a2) + L3 * math.cos(a3) + p[9]
     z = k.H_HOMBRO + k.L2 * math.sin(a2) + L3 * math.sin(a3) + ARRIBA
     ad = np.array([-math.cos(a1), math.sin(a1), 0.])           # adelante de la pinza

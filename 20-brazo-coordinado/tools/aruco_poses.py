@@ -5,7 +5,8 @@ sys_argv, sys.argv = sys.argv, sys.argv[:1]
 import punta as p, cinematica as k
 
 J1 = (4., 16., 28., 40.)   # más allá de ~40° la marca se sale de la imagen izquierda
-J23 = ((8., 60.), (14., 48.), (20., 60.), (27., 72.), (34., 62.), (30., 46.), (22., 38.))
+# las 3 del medio, plegadas (22/12: J3 en 75-100 es donde espera frente a un limón bajo; la 1.ª calibración llegaba a 72)
+J23 = ((8., 60.), (14., 48.), (22., 38.), (30., 46.), (38., 60.), (36., 84.), (30., 98.), (22., 86.), (27., 72.), (18., 62.))
 pasos, s, n = [], p.REPOSO, 0
 for i, q1 in enumerate(J1):
     for q23 in (J23 if i % 2 == 0 else J23[::-1]):

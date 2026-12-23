@@ -75,6 +75,15 @@ MARGEN_FRANJA = 1.0
 ZONA_MEDIDA = ((10.0, 38.0), (25.0, 95.0))    # q2, q3 de las 5 poses del 22/12 (cinta, a ojo)
 
 
+# 22/12 (ArUco, 35 poses, resultados/aruco_calib_20261222b): muy plegado, el antebrazo baja menos que lo que gira J3:
+# (q3, grados que le faltan). Hasta ~75° es una recta. Pocos puntos: 7 poses en 84-86 y 3 en 98; más allá, extrapolado
+A3_PLEGADO = ((74.0, 0.0), (85.0, 1.2), (98.0, 7.3), (111.0, 13.4))
+
+
+def a3_plegado(q3):
+    return float(np.interp(q3, [a for a, _ in A3_PLEGADO], [b for _, b in A3_PLEGADO]))
+
+
 def _cols(q2, q3, grado):
     q2 = np.atleast_1d(np.asarray(q2, float))
     q3 = np.atleast_1d(np.asarray(q3, float))
@@ -110,7 +119,7 @@ class Modelo:
     def plano(self, q2, q3):
         """(q2, q3) -> punta (r afuera, z arriba) en mm desde el eje del hombro, y los puntos del codo y la muñeca."""
         a2 = math.radians((_cols(q2, q3, 1) @ self.c2).item())
-        a3 = math.radians((_cols(q2, q3, 2) @ self.c3).item())
+        a3 = math.radians((_cols(q2, q3, 2) @ self.c3).item() + a3_plegado(q3))
         codo = np.array([L2 * math.cos(a2), L2 * math.sin(a2)])
         muneca = codo + self.L3 * np.array([math.cos(a3), math.sin(a3)])
         return muneca + self.pinza, codo, muneca
@@ -131,7 +140,7 @@ def modelo():
 # corrido 2,8° y J1 gira 8 % más que lo que cree el firmware (contradice el 26/10, polea de 84 dientes, también a
 # ojo: confirmar). Solo en la cinemática: el firmware y lo medido siguen en grados del encoder
 Q1_CERO_REAL = 2.8
-Q1_ESCALA_REAL = 1.0058   # 22/12, ArUco (27 poses): J1 gira lo que marca; el 8 % de más (90 / 83,3) era a ojo
+Q1_ESCALA_REAL = 1.0154   # 22/12, ArUco (27 poses): J1 gira lo que marca; el 8 % de más (90 / 83,3) era a ojo
 
 
 def q1_real(q1):

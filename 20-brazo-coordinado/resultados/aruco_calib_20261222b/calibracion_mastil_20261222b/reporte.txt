@@ -1,0 +1,2 @@
+Corrección del 2026-12-22 a la noche sobre calibracion_mastil_20261222, con el ArUco (35 poses), después de fijar el soporte.
+Solo cambia rectification_matrix de right: giro [0.22, 0.09, 0.12] grados.
