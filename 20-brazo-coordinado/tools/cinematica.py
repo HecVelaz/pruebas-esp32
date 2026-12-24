@@ -40,7 +40,8 @@ BIELA_JSON = CSV.parent / "modelo_biela.json"   # ángulo del antebrazo con la b
 
 
 def leer_csv(ruta=CSV):
-    return np.loadtxt([l for l in open(ruta) if l[:1].isdigit() or l[:1] == "-"], delimiter=",")
+    with open(ruta) as archivo:
+        return np.loadtxt([l for l in archivo if l[:1].isdigit() or l[:1] == "-"], delimiter=",")
 
 # Geometría (mm)
 L2 = 350.22            # hombro -> codo (escala del video)
@@ -97,6 +98,7 @@ class Modelo:
     """Ángulos reales del brazo y del antebrazo (desde la horizontal, hacia afuera) en función de q2, q3."""
 
     def __init__(self, filas=None):
+        self._grilla = None
         d = leer_csv() if filas is None else filas
         q2, q3 = d[:, 0], d[:, 1]
         codo, muneca, pinza = d[:, 2:4], d[:, 4:6], d[:, 6:8]
@@ -118,11 +120,33 @@ class Modelo:
 
     def plano(self, q2, q3):
         """(q2, q3) -> punta (r afuera, z arriba) en mm desde el eje del hombro, y los puntos del codo y la muñeca."""
-        a2 = math.radians((_cols(q2, q3, 1) @ self.c2).item())
-        a3 = math.radians((_cols(q2, q3, 2) @ self.c3).item() + a3_plegado(q3))
+        a2, a3 = (math.radians(a) for a in self.angulos(q2, q3))
         codo = np.array([L2 * math.cos(a2), L2 * math.sin(a2)])
         muneca = codo + self.L3 * np.array([math.cos(a3), math.sin(a3)])
         return muneca + self.pinza, codo, muneca
+
+    def angulos(self, q2, q3):
+        """Ángulos (°) del brazo y del antebrazo desde la horizontal. Sin armar matrices: se llama miles de veces por plan."""
+        c, d = self.c2, self.c3
+        return (c[0] + c[1] * q2 + c[2] * q3,
+                d[0] + d[1] * q2 + d[2] * q3 + d[3] * q2 * q3 + d[4] * q3 ** 2 + d[5] * q2 ** 2 + a3_plegado(q3))
+
+    def semilla(self, objetivo):
+        """(q2, q3) de una grilla de 2° dentro de los límites, el que deja la punta más cerca de objetivo (r, z). 24/12: la
+        grilla se calcula una sola vez (antes ~1400 cinemáticas directas por cada inversa: el 80 % del plan)."""
+        lim = (Q2_LIM, Q3_LIM, tuple(self.c2), tuple(self.c3), self.L3, tuple(self.pinza))
+        if self._grilla is None or self._grilla[0] != lim:
+            q2, q3 = np.meshgrid(np.arange(Q2_LIM[0], Q2_LIM[1] + 0.1, 2.0), np.arange(Q3_LIM[0], Q3_LIM[1] + 0.1, 2.0),
+                                 indexing="ij")
+            q2, q3 = q2.ravel(), q3.ravel()
+            a2 = np.radians(_cols(q2, q3, 1) @ self.c2)
+            a3 = np.radians(_cols(q2, q3, 2) @ self.c3
+                            + np.interp(q3, [a for a, _ in A3_PLEGADO], [b for _, b in A3_PLEGADO]))
+            self._grilla = (lim, q2, q3, L2 * np.cos(a2) + self.L3 * np.cos(a3) + self.pinza[0],
+                            L2 * np.sin(a2) + self.L3 * np.sin(a3) + self.pinza[1])
+        _, q2, q3, r, z = self._grilla
+        i = int(np.argmin((r - objetivo[0]) ** 2 + (z - objetivo[1]) ** 2))
+        return float(q2[i]), float(q3[i])
 
 
 M = None
@@ -205,17 +229,18 @@ def problemas(q1, q2, q3):
 
 def choques(puntos, paso=10.0):
     """Revisa los tramos hombro-codo-muñeca-punta contra la caja, el mástil y el piso (con MARGEN)."""
-    m = set()
-    for a, b in zip(puntos[:-1], puntos[1:]):
-        n = max(2, int(np.linalg.norm(b - a) / paso))
-        for t in np.linspace(0, 1, n):
-            x, y, z = a + t * (b - a)
-            if sobre_la_tapa(x, y, MARGEN) and z < MARGEN and np.hypot(x, y) > 120:   # el pie (r < 120) está sobre la tapa
-                m.add("choca con la caja")
-            if np.hypot(x - MASTIL[0], y - MASTIL[1]) < MASTIL[2] + MARGEN:
-                m.add("choca con el mástil")
-            if z < -CAJA_ALTO + MARGEN:
-                m.add("choca con el piso")
+    # 24/12: todas las muestras juntas en vez de una por una (mismos puntos y mismas reglas)
+    muestras = [a + np.linspace(0, 1, max(2, int(np.linalg.norm(b - a) / paso)))[:, None] * (b - a)
+                for a, b in zip(puntos[:-1], puntos[1:])]
+    x, y, z = np.concatenate(muestras).T
+    m = []
+    bajas = np.flatnonzero((z < MARGEN) & (np.hypot(x, y) > 120))   # el pie (r < 120) está sobre la tapa
+    if any(sobre_la_tapa(x[i], y[i], MARGEN) for i in bajas):
+        m.append("choca con la caja")
+    if (np.hypot(x - MASTIL[0], y - MASTIL[1]) < MASTIL[2] + MARGEN).any():
+        m.append("choca con el mástil")
+    if (z < -CAJA_ALTO + MARGEN).any():
+        m.append("choca con el piso")
     return sorted(m)
 
 
@@ -230,14 +255,7 @@ def inversa(x, y, z, tol=0.5):
     q1 = q1_encoder(math.degrees(math.atan2(y, -x)))
     objetivo = np.array([r, z - H_HOMBRO])
     mod = modelo()
-    # semilla: la mejor de una grilla de 2° dentro de los límites
-    mejor = None
-    for q2 in np.arange(Q2_LIM[0], Q2_LIM[1] + 0.1, 2.0):
-        for q3 in np.arange(Q3_LIM[0], Q3_LIM[1] + 0.1, 2.0):
-            e = np.linalg.norm(mod.plano(q2, q3)[0] - objetivo)
-            if mejor is None or e < mejor[0]:
-                mejor = (e, q2, q3)
-    q = np.array(mejor[1:], float)
+    q = np.array(mod.semilla(objetivo), float)
     for _ in range(30):   # Newton con jacobiano numérico
         f = mod.plano(*q)[0] - objetivo
         if np.linalg.norm(f) < 1e-3:
